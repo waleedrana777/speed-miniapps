@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analogies · inverses · tank</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.lead{font-size:15px;color:#222;line-height:1.6;margin-bottom:20px;max-width:46em}
+.lead p{margin:0 0 12px}
+.lead strong{color:#000}
+.meta-top{font-size:14px;color:#666;margin-bottom:20px;max-width:46em;line-height:1.45}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Analogies · inverses · tank</h1>
+</div>
+
+<div class="lead">
+  <p>Use <strong>analogies</strong> (and <strong>inverses inside questions</strong>) to <strong>justify points</strong> without a lecture. Analogies let the other person <strong>imagine simply</strong> — almost like explaining to a <strong>child</strong>: their mind <strong>builds the justification</strong> without you over-explaining. They feel <strong>led and safely guided</strong>. That “child-simple” register is <strong>rare</strong> and only after <strong>presence</strong> is established — otherwise it lands as condescension. Default bias: <strong>reach for analogy first</strong> when it fits.</p>
+  <p><strong>Inverse questions</strong> indirectly <strong>challenge assumptions</strong>: they <strong>invoke self-reasoning</strong> — the other person argues <strong>against their own stuck story</strong> using <strong>their</strong> CPU, not yours. Your <strong>tank stays full</strong>.</p>
+  <p><strong>Small questions</strong> to <strong>justify</strong> a point; tactically you can let them <strong>“win”</strong> the first few rounds so the frame stays soft. <strong>Never convince</strong> by force — <strong>only justify</strong> when <strong>they</strong> ask. Questions do the lift.</p>
+  <p><strong>First laugh, then justify.</strong> <strong>Laugh</strong> first — it drops tension and gives <strong>face</strong>. <strong>Then</strong> justify if the moment needs it. That order <strong>validates</strong> the thing they often can’t name: <strong>ease</strong>, <strong>not being cornered</strong>, <strong>not being preached at</strong> — <em>before</em> you tell them what you’re telling. Cold logic alone reads as attack; <strong>laugh → justify</strong> reads as <strong>with</strong> them.</p>
+  <p><strong>Never pay attention</strong> (focus / cognitive budget) to noise you <strong>don’t care about</strong>. <strong>Laugh it off</strong>; stay <strong>smooth</strong>. Play <strong>aloof</strong> or <strong>playful</strong>: light <strong>unbothered body language</strong> (amused dismiss, “really?” energy) without poking their <strong>status insecurity</strong> — you want them <strong>comfortable</strong>, you <strong>win the frame</strong> without making them feel small.</p>
+  <p><strong>The gap isn’t “drifting from reality” — it’s choosing terrain.</strong> Often the <strong>argument isn’t worth</strong> triggering their <strong>insecurities</strong>. So you <strong>lightly let them win the frame</strong> where it <strong>doesn’t matter</strong> and <strong>isn’t linked to the goal</strong> — surface points, ego air, noise. That <strong>keeps them off-guard</strong> and calm while you hold the line on what actually counts. You didn’t lose reality; you <strong>stopped buying fights</strong> that don’t serve the outcome.</p>
+  <p><strong>Justify ~1% of the time</strong> — only when it’s <strong>needed</strong>, or when something is <strong>threatening your foundation</strong>: <strong>boundaries</strong>, <strong>respect</strong>, non-negotiables. Otherwise <strong>let them win</strong> most rounds. Speech is expensive; save it for <strong>load-bearing</strong> moments.</p>
+  <p><strong>What gets attention grows.</strong> Attention is <strong>water and sun</strong>: whatever you <strong>feed</strong> with focus, drama, reactivity, or repetition — <strong>gets bigger</strong>. Starve what should die; feed what should win. Same in your head and in the room.</p>
+  <p>Pair: <a href="bond.html">bond</a>, <a href="conversation.html">conversation</a>, <a href="nodes.html">nodes</a>, <a href="silence-truth.html">silence · truth</a>, <a href="shit-rationalism.html">shit rationalism</a>, <a href="reality.html">reality</a>, <a href="surface.html">surface</a>.</p>
+</div>
+
+<p class="meta-top"><code>analogy_inverse</code> — rate lately (0–100). <strong>Forced convincing</strong> high = trap. <strong>Rare justify</strong> / <strong>attention→growth</strong> high = disciplined.</p>
+
+<div id="wrap"></div>
+
+<button class="btn primary" type="button" id="save">Save snapshot</button>
+<p class="meta" id="hint"></p>
+<p class="meta"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'analogy_inverse';
+
+  var DEFS = [
+    { id: 'analogies_first', label: 'Analogies / simple pictures before lectures', hint: 'High = you default to images they can walk through.' },
+    { id: 'child_simple_when_present', label: 'Child-simple clarity only when presence is set', hint: 'High = you match simplicity to safety in the room (not condescending).' },
+    { id: 'inverse_questions', label: 'Inverse / tilt questions → they self-reason', hint: 'High = they burn their own bad assumptions; your tank stays full.' },
+    { id: 'small_questions_justify', label: 'Small questions; justify only if they ask', hint: 'High = you don’t speech-battle; you probe and offer when invited.' },
+    { id: 'laugh_then_justify', label: 'Laugh first · then justify (validate before content)', hint: 'High = disarm with humor/warmth before logic; validates ease/face before they hear the point.' },
+    { id: 'let_win_early_rounds', label: 'Let them take early rounds (soft frame)', hint: 'High = tactical yield so the door stays open.' },
+    { id: 'forced_convincing', label: 'Forced convincing / argument drag', hint: 'High = trap — you argue past buy-in; keep low; justify only when they ask.' },
+    { id: 'attention_budget', label: 'Attention only on what you care about', hint: 'High = junk topics get zero focus; you laugh / glide past.' },
+    { id: 'aloof_smooth_body', label: 'Aloof / playful · unbothered body · no status stab', hint: 'High = smooth, comfortable win; they don’t feel humiliated.' },
+    { id: 'yield_frame_off_goal', label: 'Let them have the frame where it doesn’t touch the goal', hint: 'High = you lightly yield on non-goal terrain — avoid poking insecurity; keep them off-guard for what matters.' },
+    { id: 'justify_rare_foundation', label: 'Justify rarely — only if needed or foundation threatened', hint: 'High = you let them win mostly; you speak to defend boundaries/respect/core, not ego noise.' },
+    { id: 'attention_grows_fed', label: 'Attention → what you feed grows', hint: 'High = you aim focus at what should strengthen; starve junk.' },
+  ];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  var data = load();
+  var wrap = document.getElementById('wrap');
+
+  DEFS.forEach(function (d) {
+    var sec = document.createElement('div');
+    sec.className = 'scale';
+    sec.innerHTML =
+      '<label for="' + d.id + '">' + d.label + '</label>' +
+      '<p class="meta">' + d.hint + '</p>' +
+      '<input type="range" id="' + d.id + '" min="0" max="100" value="' + (data[d.id] != null ? data[d.id] : 50) + '">' +
+      '<div class="val" id="' + d.id + '_v"></div>';
+    wrap.appendChild(sec);
+    var input = document.getElementById(d.id);
+    var val = document.getElementById(d.id + '_v');
+    function upd() { val.textContent = input.value; }
+    input.addEventListener('input', upd);
+    upd();
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = {};
+    DEFS.forEach(function (d) { next[d.id] = +document.getElementById(d.id).value; });
+    next._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(next));
+    document.getElementById('hint').textContent = 'Saved ' + next._ts.slice(0, 19) + 'Z';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hub — miniapps</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<style>
+.hub-wrap{max-width:720px}
+.hub-meta{font-size:14px;color:#888;margin-bottom:24px;line-height:1.5}
+#q{display:block;width:100%;font:inherit;font-size:20px;border:none;border-bottom:2px solid #000;padding:8px 0;margin-bottom:8px;outline:none;background:none}
+#q:focus{border-color:#5856D6}
+.hub-hint{font-size:14px;color:#888;margin-bottom:24px}
+#pool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px;align-items:flex-start}
+.pool-chip{font:inherit;font-size:14px;padding:4px 10px;border:1px solid #000;background:#fff;cursor:pointer;color:#000}
+.pool-chip:hover,.pool-chip:focus{background:#5856D6;color:#fff;border-color:#5856D6;outline:none}
+#stats{font-size:14px;color:#888;margin-bottom:16px}
+#list{display:flex;flex-direction:column;gap:0}
+.tool-row{display:block;padding:16px 0;border-bottom:1px solid #eee;text-decoration:none;color:inherit;cursor:pointer}
+.tool-row:hover{background:#fafafa}
+.tool-row.sel{background:#f0efff;outline:2px solid #5856D6;outline-offset:-2px}
+.tool-title{font-size:20px;font-weight:600;margin-bottom:4px}
+.tool-desc{font-size:14px;color:#444;line-height:1.4}
+.tool-meta{font-size:12px;color:#888;margin-top:6px}
+.tag{display:inline-block;font-size:12px;margin-right:6px;color:#5856D6}
+kbd{font-size:12px;border:1px solid #ccc;padding:1px 6px;background:#f8f8f8}
+footer{margin-top:48px;font-size:14px;color:#888;line-height:1.6}
+a{color:#5856D6}
+</style>
+</head>
+<body class="hub-wrap">
+
+<div class="toolbar">
+  <h1>Hub</h1>
+</div>
+<p class="hub-meta">One screen: word pool + tools. Type to filter (all tokens must match). Vite apps need <code>npm run dev</code> in their folder.</p>
+
+<label class="meta" for="q">Filter</label>
+<input type="search" id="q" placeholder="words — press / to focus" autocomplete="off" spellcheck="false">
+<div class="hub-hint"><kbd>/</kbd> search &nbsp; <kbd>j</kbd><kbd>k</kbd> move &nbsp; <kbd>Enter</kbd> open &nbsp; <kbd>Esc</kbd> clear</div>
+
+<div id="stats"></div>
+<div id="pool" aria-label="Word pool"></div>
+<div id="list" role="list"></div>
+
+<footer>
+  <code>MATRIX.md</code> — prefixes &amp; deploy. Add tools in the <code>TOOLS</code> array in this file.
+</footer>
+
+<script>
+(function () {
+  /** Edit here: every miniapp the hub knows about. href is relative to /apps/hub/ */
+  const TOOLS = [
+    { id: 'rooms', title: 'Rooms', href: '../rooms/', tags: ['presence', 'social', 'vite', 'react'], kind: 'vite', desc: 'Room views, onboard, presence-style flows.' },
+    { id: 'mindsets', title: 'Mindsets', href: '../mindsets/', tags: ['mind', 'beliefs', 'vite', 'react'], kind: 'vite', desc: 'Mindsets app (Vite entry).' },
+    { id: 'thoughts', title: 'Thoughts', href: '../thoughts/index.html', tags: ['notes', 'journal', 'static'], kind: 'static', desc: 'Thought list + editor, Supabase CRUD.' },
+    { id: 'drops', title: 'Drops', href: '../drops/index.html', tags: ['map', 'leaflet', 'geo', 'static'], kind: 'static', desc: 'Map drops, crosshair, pins.' },
+    { id: 'vocab', title: 'Vocab', href: '../vocab/index.html', tags: ['words', 'language', 'static'], kind: 'static', desc: 'Vocab roller / language UI.' },
+    { id: 'vocab-ui', title: 'Vocab UI', href: '../vocab/ui/index.html', tags: ['vocab', 'alt', 'static'], kind: 'static', desc: 'Alternate vocab UI entry.' },
+    { id: 'hub', title: 'Hub (this)', href: './index.html', tags: ['launcher', 'meta'], kind: 'static', desc: 'Tool index + word pool.' },
+    { id: 'ptw', title: 'Practical toy weapons', href: '../practical_toy_weapons/index.html', tags: ['eyes', 'energy', 'focus', 'stress', 'presence', 'gratitude', 'bravery', 'static', 'launcher', 'weapons', 'thinking', 'fear', 'brave', 'chill', 'listening', 'speech', 'attention', 'body', 'human', 'charisma', 'toxic', 'boundaries', 'hooks', 'grief', 'leverage', 'smooth', 'ego', 'ioi', 'dress', 'waleed', 'boring', 'scales', 'cash', 'arsenal', 'leadership', 'practical', 'ungovernable', 'attachment', 'center', 'integrity', 'reality', 'knight', 'home', 'room', 'scan', 'overrational', 'rationalism', 'irrational', 'stuck', 'outcome', 'hesitation', 'vision', 'semantics', 'matrix', 'map', 'psychology', 'coach', 'student', 'social', 'rise', 'realist', 'hierarchy', 'unpredictable', 'silence', 'truth', 'analogy', 'inverse', 'aloof'], kind: 'static', desc: 'All static psychology / social tools live here (Hub lists this launcher only). Psychological map, social rise, realist board, silence/truth, analogies/inverses, stress stack, liability, shit rationalism, bond, knight, ungovernable, scales, arsenal, eyes, energy, Waleed→Bond gap, … — open for the full card index.' },
+  ];
+
+  /**
+   * Word pool: click = set filter to that token; drives tool discovery by tags/titles.
+   * Expand freely — keep single tokens for cheap matching.
+   */
+  const WORD_POOL = [
+    'focus', 'stress', 'energy', 'gratitude', 'presence', 'bravery', 'cash', 'practicality',
+    'ego', 'toxic', 'validation', 'curiosity', 'leverage', 'predictable', 'attention',
+    'map', 'journal', 'notes', 'mind', 'social', 'rooms', 'vocab', 'vite', 'static',
+    'supabase', 'react', 'launcher', 'weapons', 'practical', 'eyes',
+    'charisma', 'boundaries', 'hooks', 'listening', 'arsenal', 'scales',
+    'bond', 'leadership', 'smooth', 'thinking', 'human', 'ioi', 'dress',
+    'waleed', 'boring', 'ungovernable', 'attachment', 'center', 'knight', 'scan',
+    'overrational', 'irrational', 'stuck', 'outcome', 'hesitation', 'semantics', 'matrix', 'map', 'coach', 'student', 'rise', 'realist', 'hierarchy', 'silence', 'analogy',
+  ];
+
+  const $q = document.getElementById('q');
+  const $pool = document.getElementById('pool');
+  const $list = document.getElementById('list');
+  const $stats = document.getElementById('stats');
+
+  let filtered = [];
+  let sel = 0;
+
+  function tokens(s) {
+    return s.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  }
+
+  function matches(tool, toks) {
+    if (!toks.length) return true;
+    const hay = [tool.title, tool.desc, tool.id, (tool.tags || []).join(' ')].join(' ').toLowerCase();
+    return toks.every(function (t) { return hay.indexOf(t) !== -1; });
+  }
+
+  function refresh() {
+    const toks = tokens($q.value);
+    filtered = TOOLS.filter(function (t) { return matches(t, toks); });
+    if (sel >= filtered.length) sel = Math.max(0, filtered.length - 1);
+    renderList();
+    renderPool();
+    $stats.textContent = filtered.length + ' / ' + TOOLS.length + ' tools' + (toks.length ? ' · ' + toks.length + ' token(s)' : '');
+  }
+
+  function renderPool() {
+    $pool.innerHTML = WORD_POOL.map(function (w) {
+      return '<button type="button" class="pool-chip" data-w="' + escapeAttr(w) + '">' + escapeHtml(w) + '</button>';
+    }).join('');
+    $pool.querySelectorAll('.pool-chip').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $q.value = btn.getAttribute('data-w');
+        sel = 0;
+        refresh();
+        $q.focus();
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function escapeAttr(s) {
+    return s.replace(/"/g, '&quot;');
+  }
+
+  function renderList() {
+    if (!filtered.length) {
+      $list.innerHTML = '<p class="meta">No tools match. Clear filter or pick a word from the pool.</p>';
+      return;
+    }
+    $list.innerHTML = filtered.map(function (t, i) {
+      var on = i === sel ? ' sel' : '';
+      var tags = (t.tags || []).map(function (x) { return '<span class="tag">' + escapeHtml(x) + '</span>'; }).join('');
+      return (
+        '<a class="tool-row' + on + '" role="listitem" href="' + escapeAttr(t.href) + '" data-i="' + i + '">' +
+        '<div class="tool-title">' + escapeHtml(t.title) + '</div>' +
+        '<div class="tool-desc">' + escapeHtml(t.desc) + '</div>' +
+        '<div class="tool-meta">' + tags + ' · ' + escapeHtml(t.kind) + '</div></a>'
+      );
+    }).join('');
+  }
+
+  $q.addEventListener('input', function () {
+    sel = 0;
+    refresh();
+  });
+
+  $q.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && filtered.length) {
+      e.preventDefault();
+      window.location.href = filtered[sel].href;
+    }
+    if (e.key === 'ArrowDown' && filtered.length) {
+      e.preventDefault();
+      sel = Math.min(filtered.length - 1, sel + 1);
+      refresh();
+    }
+    if (e.key === 'ArrowUp' && filtered.length) {
+      e.preventDefault();
+      sel = Math.max(0, sel - 1);
+      refresh();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    if (e.key === '/' && !typing) {
+      e.preventDefault();
+      $q.focus();
+      return;
+    }
+    if (e.key === 'Escape') {
+      $q.value = '';
+      sel = 0;
+      refresh();
+      return;
+    }
+    if (!filtered.length) return;
+    if (e.key === 'j' && !typing) {
+      e.preventDefault();
+      sel = Math.min(filtered.length - 1, sel + 1);
+      refresh();
+      return;
+    }
+    if (e.key === 'k' && !typing) {
+      e.preventDefault();
+      sel = Math.max(0, sel - 1);
+      refresh();
+      return;
+    }
+    if (e.key === 'Enter' && !typing) {
+      e.preventDefault();
+      if (filtered[sel]) window.location.href = filtered[sel].href;
+    }
+  });
+
+  try {
+    var last = localStorage.getItem('hub_q');
+    if (last) $q.value = last;
+  } catch (e) {}
+
+  $q.addEventListener('change', function () {
+    try { localStorage.setItem('hub_q', $q.value); } catch (e) {}
+  });
+
+  refresh();
+  $q.addEventListener('blur', function () {
+    try { localStorage.setItem('hub_q', $q.value); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

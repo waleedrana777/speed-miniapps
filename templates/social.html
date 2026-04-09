@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APP_NAME</title>
+<link rel="stylesheet" href="../_base/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.__SUPA_URL='YOUR_URL';window.__SUPA_KEY='YOUR_KEY';</script>
+<script src="../_base/supa.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>APP_NAME</h1>
+</div>
+
+<!-- Composer -->
+<div style="margin-bottom:32px">
+  <textarea id="compose" class="input" placeholder="What's on your mind?"></textarea>
+  <button class="btn primary" onclick="post()">Post</button>
+</div>
+
+<div id="feed" class="list"></div>
+
+<script>
+const db = items('APP_PREFIX');
+
+async function load() {
+  const posts = await db.list();
+  document.getElementById('feed').innerHTML = posts.map(p => `
+    <div class="card">
+      <small class="meta">${p.author || 'anon'} &middot; ${new Date(p.ts).toLocaleDateString()}</small>
+      <p style="margin-top:8px">${p.body}</p>
+      <button class="btn danger" onclick="del('${p.id}')" style="margin-top:8px">delete</button>
+    </div>
+  `).join('');
+}
+
+async function post() {
+  const body = document.getElementById('compose').value.trim();
+  if (!body) return;
+  await db.create({ body, author: 'anon', ts: new Date().toISOString() });
+  document.getElementById('compose').value = '';
+  load();
+}
+
+async function del(id) { await db.del(id); load(); }
+
+anonAuth().then(load);
+db.subscribe(() => load());
+</script>
+</body>
+</html>

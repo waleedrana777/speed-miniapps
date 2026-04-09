@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shit rationalism · irrationalism frees</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.kick{font-size:22px;font-weight:600;margin:6px 0 0;color:#5856D6;letter-spacing:-0.02em}
+.lead{font-size:15px;color:#222;line-height:1.6;margin-bottom:18px;max-width:46em}
+.lead p{margin:0 0 12px}
+.lead strong{color:#000}
+.meta-top{font-size:14px;color:#666;margin-bottom:20px;max-width:46em;line-height:1.45}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Shit rationalism keeps you stuck.</h1>
+  <p class="kick">Irrationalism sets you free!</p>
+</div>
+
+<div class="lead">
+  <p><strong>Shit rationalism</strong> — rigid scripts, over-explanation, moral performance — reads as rigor, but to people <strong>testing boundaries</strong> and probing <strong>dominance</strong> it often <strong>appears weak</strong>: predictable, over-explained, safe to push. They don’t meet steel; they meet a script. <strong>Irrationalism</strong> here means <strong>non-default</strong> moves: courage, appetite, body-led action — the kind that <strong>cuts</strong> the story.</p>
+  <p><strong>Not caring</strong> is a superpower — <strong>especially about outcome</strong>. <strong>Move without outcome</strong> fixation; attachment to outcome is leverage others hold. When you anchor on <strong>work</strong> (the craft, the rep, the object-level game), <strong>social center</strong> and <strong>control</strong> follow: you aimed at the right work. Others must <strong>work or effort</strong> to <strong>earn your concentration</strong>. <strong>The work is what makes you the prize.</strong></p>
+  <p><strong>Hesitation</strong> is <strong>death of oxygen</strong> for yourself — the gap where someone else seizes frame, air, and tempo.</p>
+  <p><strong>Speaking without measuring</strong> the room is <strong>dangerous</strong>: no stakes read, no map, no fit.</p>
+  <p><strong>Know what power you have</strong>, what you <strong>don’t</strong> have, <strong>what you can do</strong> and <strong>what you can’t</strong> — that is <strong>attention</strong>, <strong>presence</strong>, and <strong>environment awareness</strong>. Example: a <strong>rich</strong> position can still <strong>lose</strong> to a <strong>malicious person with a dagger</strong> in the street if you’re <strong>unarmed</strong> and <strong>caught</strong> in that situation — wrong power for the context.</p>
+  <p><strong>Speaking grandiosely of vision</strong> in the <strong>wrong room</strong> <strong>backfires</strong> on your rationalism: doors close, <strong>permanent walls</strong> go up, and they <strong>cage your charisma</strong> and <strong>block your sight</strong> behind that wall.</p>
+  <p><strong>Humans can be cruel.</strong> <strong>Sympathizing</strong> with and <strong>forgiving weakness</strong> in the wrong way <strong>invites oppression</strong> and <strong>boundary violations</strong> — it signals you can be farmed. Pair: <a href="boundaries.html">boundaries</a>, <a href="liability.html">liability</a>, <a href="knight.html">knight</a>, <a href="bond.html">bond</a>.</p>
+</div>
+
+<p class="meta-top"><code>overrationalism</code> (same key as before) — rate today (0–100). Direction is in each hint; some highs are power, some are traps.</p>
+
+<div id="wrap"></div>
+
+<button class="btn primary" type="button" id="save">Save snapshot</button>
+<p class="meta" id="hint"></p>
+<p class="meta"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'overrationalism';
+
+  var DEFS = [
+    { id: 'reads_weak_to_testers', label: 'Shit rationalism reads weak to boundary testers', hint: 'High = dominance probes see you as soft / explainable / pushable.' },
+    { id: 'outcome_detach', label: 'Not caring about outcome (move without it)', hint: 'High = superpower: outcome doesn’t own you; you act without that leash.' },
+    { id: 'work_as_prize_center', label: 'Work focus → center; they earn your concentration', hint: 'High = right work holds you; social center follows; they work for your attention.' },
+    { id: 'hesitation_oxygen', label: 'Hesitation starving you', hint: 'High = you pause and suffocate your own frame / tempo.' },
+    { id: 'measure_before_speak', label: 'Measure before you speak', hint: 'High = you read room, stakes, fit before opening mouth.' },
+    { id: 'power_env_literacy', label: 'Power literacy + environment (what you have / lack)', hint: 'High = you know what applies here (dagger vs bank account in the wrong alley).' },
+    { id: 'vision_fits_room', label: 'Vision sized to the room', hint: 'High = no grand misfire; low = grand talk built walls and caged you.' },
+    { id: 'sympathy_invites_oppression', label: 'Sympathy to weakness → violation / farmed', hint: 'High = you’re inviting oppression and boundary breaks.' },
+  ];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  var data = load();
+  var wrap = document.getElementById('wrap');
+
+  DEFS.forEach(function (d) {
+    var sec = document.createElement('div');
+    sec.className = 'scale';
+    sec.innerHTML =
+      '<label for="' + d.id + '">' + d.label + '</label>' +
+      '<p class="meta">' + d.hint + '</p>' +
+      '<input type="range" id="' + d.id + '" min="0" max="100" value="' + (data[d.id] != null ? data[d.id] : 50) + '">' +
+      '<div class="val" id="' + d.id + '_v"></div>';
+    wrap.appendChild(sec);
+    var input = document.getElementById(d.id);
+    var val = document.getElementById(d.id + '_v');
+    function upd() { val.textContent = input.value; }
+    input.addEventListener('input', upd);
+    upd();
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = {};
+    DEFS.forEach(function (d) { next[d.id] = +document.getElementById(d.id).value; });
+    next._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(next));
+    document.getElementById('hint').textContent = 'Saved ' + next._ts.slice(0, 19) + 'Z';
+  });
+})();
+</script>
+</body>
+</html>

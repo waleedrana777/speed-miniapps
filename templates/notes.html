@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APP_NAME</title>
+<link rel="stylesheet" href="../_base/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.__SUPA_URL='YOUR_URL';window.__SUPA_KEY='YOUR_KEY';</script>
+<script src="../_base/supa.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>APP_NAME</h1>
+  <button class="btn primary" onclick="newNote()">+ New</button>
+</div>
+
+<div id="list" class="list"></div>
+
+<!-- Editor -->
+<div id="editor" class="modal">
+  <div class="toolbar">
+    <button class="btn" onclick="closeEditor()">&larr; Back</button>
+    <div>
+      <button class="btn danger" onclick="delNote()">Delete</button>
+      <button class="btn primary" onclick="saveNote()">Save</button>
+    </div>
+  </div>
+  <input id="e-title" class="input" placeholder="Title">
+  <textarea id="e-body" class="input" placeholder="Write..."></textarea>
+</div>
+
+<script>
+const db = items('APP_PREFIX');
+let currentId = null;
+
+async function load() {
+  const notes = await db.list();
+  document.getElementById('list').innerHTML = notes.map(n => `
+    <div class="card" onclick="editNote('${n.id}')">
+      <h2>${n.title || 'Untitled'}</h2>
+      <small class="meta">${new Date(n.ts).toLocaleDateString()}</small>
+    </div>
+  `).join('');
+}
+
+function newNote() {
+  currentId = null;
+  document.getElementById('e-title').value = '';
+  document.getElementById('e-body').value = '';
+  document.getElementById('editor').classList.add('open');
+}
+
+async function editNote(id) {
+  const n = await db.get(id);
+  currentId = id;
+  document.getElementById('e-title').value = n.title;
+  document.getElementById('e-body').value = n.body || '';
+  document.getElementById('editor').classList.add('open');
+}
+
+async function saveNote() {
+  const title = document.getElementById('e-title').value;
+  const body = document.getElementById('e-body').value;
+  const ts = new Date().toISOString();
+  if (currentId) await db.update(currentId, { title, body, ts });
+  else await db.create({ title, body, ts });
+  closeEditor();
+  load();
+}
+
+async function delNote() {
+  if (currentId) { await db.del(currentId); closeEditor(); load(); }
+}
+
+function closeEditor() {
+  document.getElementById('editor').classList.remove('open');
+}
+
+anonAuth().then(load);
+</script>
+</body>
+</html>

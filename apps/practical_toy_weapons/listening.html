@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listening &amp; leverage + presence open doors that are collapsed.</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Listening &amp; leverage + presence open doors that are collapsed.</h1>
+</div>
+<p class="meta">0–100 scales. <code>listening</code>. <code>docs/focus-stress-social-leverage.md</code> (social half).</p>
+
+<div id="wrap"></div>
+
+<button class="btn primary" type="button" id="save">Save snapshot</button>
+<p class="meta" id="hint"></p>
+<p class="meta"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'listening';
+  var DEFS = [
+    { id: 'ego_trip_node', label: 'Ego-trip node captured (first in stack)', hint: 'Status story / performance they need — map before other levers.' },
+    { id: 'ioi_read', label: 'Indicators of Interest (IoI) read', hint: 'How well you tracked IoI today.' },
+    { id: 'dressing_perceived', label: 'Dressing → perceived value (royalty vs beggar)', hint: 'Surface read before words.' },
+    { id: 'interest_nodes', label: 'Interest nodes mapped (incentives / pride / wishes)', hint: 'High = you captured their levers today.' },
+    { id: 'paused_responses', label: 'Paused responses (vs reactive flood)', hint: 'High = space before talk.' },
+    { id: 'reject_dilute', label: 'Rejected diluting talk / weak speech', hint: 'High = protected word budget.' },
+    { id: 'short_responses', label: 'Short responses (density)', hint: 'High = tight; low = ramble.' },
+    { id: 'chill_offguard', label: 'Chill / off-guard surface (door opens)', hint: 'Strategic calm / agree energy.' },
+    { id: 'no_without_aggro', label: 'No without aggression', hint: 'High = clean boundaries.' },
+    { id: 'not_bending_cope', label: 'Not bending to cope / shit', hint: 'High = brave spine.' },
+    { id: 'attention_health', label: 'Attention received in life (health proxy)', hint: 'Your metric — high = enough signal / care.' },
+    { id: 'physical_strength', label: 'Physical strength (path factor)', hint: 'Self-rate today.' },
+    { id: 'emotional_regulation', label: 'Emotional regulation', hint: 'Path factor.' },
+    { id: 'study_human_nature', label: 'Study human nature / reality proximity', hint: 'High = morning + close to ground truth.' },
+  ];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  var data = load();
+  var wrap = document.getElementById('wrap');
+
+  DEFS.forEach(function (d) {
+    var sec = document.createElement('div');
+    sec.className = 'scale';
+    sec.innerHTML =
+      '<label for="' + d.id + '">' + d.label + '</label>' +
+      '<p class="meta">' + d.hint + '</p>' +
+      '<input type="range" id="' + d.id + '" min="0" max="100" value="' + (data[d.id] != null ? data[d.id] : 50) + '">' +
+      '<div class="val" id="' + d.id + '_v"></div>';
+    wrap.appendChild(sec);
+    var input = document.getElementById(d.id);
+    var val = document.getElementById(d.id + '_v');
+    function upd() { val.textContent = input.value; }
+    input.addEventListener('input', upd);
+    upd();
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = {};
+    DEFS.forEach(function (d) { next[d.id] = +document.getElementById(d.id).value; });
+    next._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(next));
+    document.getElementById('hint').textContent = 'Saved ' + next._ts.slice(0, 19) + 'Z';
+  });
+})();
+</script>
+</body>
+</html>

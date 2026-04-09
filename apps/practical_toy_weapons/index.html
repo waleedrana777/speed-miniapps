@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practical toy weapons</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<style>
+.grid .card h2{font-size:22px;margin-bottom:8px}
+.grid .card p{font-size:14px;color:#444;line-height:1.45}
+.doc-link{font-size:14px;color:#888;margin-bottom:24px}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>Practical toy weapons</h1>
+</div>
+<p class="meta doc-link">Interactive tools. Each page saves to <code>localStorage</code> (short key on the card); the same keys are mirrored into SQLite (<code>ptw-sqlite.js</code> → IndexedDB) on a short delay after saves — not real-time, but durable across static updates. Prose + matrix: <a href="docs/README.md"><code>docs/README.md</code></a> · <a href="docs/tools-matrix.md"><code>tools-matrix.md</code></a>.</p>
+
+<div class="list grid">
+  <a class="card" href="brave.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Brave</h2>
+    <p>Cope, No, free. <code>brave</code></p>
+  </a>
+  <a class="card" href="psychological-map.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Psychological map</h2>
+    <p>Semantics clusters, tool↔theme matrix, personal tracking table. <code>psychological_map</code></p>
+  </a>
+  <a class="card" href="social-rise.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Social rise · student &amp; coach</h2>
+    <p>Social hyper-escalates progress; dark→high; student ready → master; coach helps if you listen. <code>social_rise</code></p>
+  </a>
+  <a class="card" href="realist-board.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Realist board · rules &amp; power</h2>
+    <p>Morality traps; realist rules; hierarchy/chess; unpredictability; reality wins; pain envs. <code>realist_board</code></p>
+  </a>
+  <a class="card" href="silence-truth.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Silence · truth · weight</h2>
+    <p>Don’t fill silence with noise; lies aren’t real; strength + truth earn respect. <code>silence_truth</code></p>
+  </a>
+  <a class="card" href="analogies-inverses.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Analogies · inverses · tank</h2>
+    <p>Rare justify; attention feeds growth; laugh→justify; yield off-goal. <code>analogy_inverse</code></p>
+  </a>
+  <a class="card" href="eyes.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Eyes / room</h2>
+    <p>Presence as eyes; audience key <code>audience</code>.</p>
+  </a>
+  <a class="card" href="knight.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Knight · base &amp; rooms</h2>
+    <p>Need a solid home base to be a Knight; scan and study every room if you want to rule them. Boss frame: pain resistance, strongest+character unbeatable combination, integrity. <code>knight</code></p>
+  </a>
+  <a class="card" href="energy.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Energy</h2>
+    <p>Daily pouches orange → green; year grid <code>energy</code>.</p>
+  </a>
+  <a class="card" href="focus.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Stress manager</h2>
+    <p>Meter + 15%; links to stress-note tools below. <code>stress</code></p>
+  </a>
+  <a class="card" href="liability.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Liability</h2>
+    <p>Thinking vs irrational leverage. <code>liability</code></p>
+  </a>
+  <a class="card" href="shit-rationalism.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Shit rationalism / irrationalism frees</h2>
+    <p>Stuck vs free; weak to testers; work as prize; measure speech; boundaries. <code>overrationalism</code></p>
+  </a>
+  <a class="card" href="fear-territory.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Fear · territory</h2>
+    <p>Mask, survival vs thrive. <code>fear_territory</code></p>
+  </a>
+  <a class="card" href="ungovernable.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Ungovernable · center</h2>
+    <p>Cut attachment before it cuts you; hold the center; house wins; bend the world. <code>ungovernable</code></p>
+  </a>
+  <a class="card" href="surface.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Surface</h2>
+    <p>Chill, off-guard, door. <code>surface</code></p>
+  </a>
+  <a class="card" href="nodes.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Nodes</h2>
+    <p>Ego-trip, IoI, dressing, incentives. <code>nodes</code></p>
+  </a>
+  <a class="card" href="words.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Words</h2>
+    <p>Paused, dilute, short, frame. <code>words</code></p>
+  </a>
+  <a class="card" href="attention.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Attention</h2>
+    <p>Attention = health metric. <code>attention</code></p>
+  </a>
+  <a class="card" href="path.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Path</h2>
+    <p>Body, regulation, bravery. <code>path</code></p>
+  </a>
+  <a class="card" href="reality.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Reality</h2>
+    <p>Human nature AM, reality, skin off. <code>reality</code></p>
+  </a>
+  <a class="card" href="conversation.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Conversation &amp; charisma</h2>
+    <p>Positivity, listen-time, silence, results vs brag, drama circle. <code>conversation</code></p>
+  </a>
+  <a class="card" href="boundaries.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Energy &amp; boundaries</h2>
+    <p>Indifference, dead-tie cargo, toxic proximity. <code>boundaries</code></p>
+  </a>
+  <a class="card" href="present.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Acknowledgment &amp; present</h2>
+    <p>Dwelling, hooks, grief, present clarity. <code>present</code></p>
+  </a>
+  <a class="card" href="listening.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Listening &amp; leverage + presence open doors that are collapsed.</h2>
+    <p>Interest nodes, paused/short responses, strength, regulation. <code>listening</code></p>
+  </a>
+  <a class="card" href="bond.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Bond · social energy</h2>
+    <p>Ego-trip node first, IoI, dressing (royalty vs beggar), then warmth, questions, interests, safety. <code>bond</code></p>
+  </a>
+  <a class="card" href="waleed-gap.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Waleed → Bond gap</h2>
+    <p>Fix the gap, rule the world you step into — three leaks, then Bond stack. <code>waleed_gap</code></p>
+  </a>
+  <a class="card" href="scales.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Core scales</h2>
+    <p>Toxic, ego, speech, bravery, cash, validation, dress, distraction, predictable, board. <code>scales</code></p>
+  </a>
+  <a class="card" href="arsenal.html" style="text-decoration:none;color:inherit;display:block">
+    <h2>Arsenal</h2>
+    <p>Catalog metrics: toxic count, dreams vs practical, curiosity, voice asserts, cash note, willingness, focus. <code>arsenal</code></p>
+  </a>
+</div>
+
+<details class="meta" style="margin-top:40px;line-height:1.5">
+<summary>Archive (verbatim excerpts)</summary>
+<p class="meta">Repo: <a href="../../docs/conversation-power-and-charisma.md"><code>miniapps/docs/conversation-power-and-charisma.md</code></a>, <a href="../../docs/energy-fucks-and-toxicity.md"><code>energy-fucks-and-toxicity.md</code></a>, <a href="../../docs/acknowledgment-and-the-present.md"><code>acknowledgment-and-the-present.md</code></a>, <a href="../../docs/focus-stress-social-leverage.md"><code>focus-stress-social-leverage.md</code></a>, <a href="../../docs/psychological-weapons-and-miniapps-bootstrap.md"><code>psychological-weapons-and-miniapps-bootstrap.md</code></a></p>
+</details>
+
+<p class="meta" style="margin-top:32px"><a href="../hub/index.html">← Hub</a></p>
+</body>
+</html>

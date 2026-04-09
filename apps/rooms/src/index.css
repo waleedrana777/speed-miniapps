@@ -1,0 +1,385 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body,#root{width:100%;height:100%;overflow:hidden;background:#fff;font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+
+/* ── Loader ── */
+.loader{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;z-index:999}
+.spinner{width:28px;height:28px;border:3px solid #eee;border-top-color:#5856D6;border-radius:50%;animation:spin 0.6s linear infinite}
+.spinner-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.85);backdrop-filter:blur(4px);z-index:300}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Search overlay — top 20% bar with results below ── */
+.search-overlay{position:fixed;inset:0;z-index:200;background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);animation:fadeIn 0.2s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.search-box{width:100%;max-width:600px;margin:0 auto;padding-top:60px}
+.search-bar{width:100%;font-family:'Inter',sans-serif;font-size:22px;font-weight:900;padding:16px 0;border:none;border-bottom:3px solid #000;outline:none;background:transparent;caret-color:#5856D6;letter-spacing:-0.5px}
+.search-bar:focus{border-color:#5856D6}
+.search-bar::placeholder{color:#ddd;font-weight:400}
+.search-spinner{display:flex;justify-content:center;margin-top:32px}
+
+/* ── Results ── */
+.search-results{margin-top:16px;max-height:60vh;overflow-y:auto}
+.result{padding:16px 0;border-bottom:1px solid #f0f0f0;cursor:pointer;transition:opacity 0.15s;animation:fadeUp 0.3s cubic-bezier(0.16,1,0.3,1) both}
+.result:hover{opacity:0.5}
+.result:last-child{border-bottom:none}
+.result-title{font-size:20px;font-weight:900;letter-spacing:-0.4px;color:#000}
+.result-summary{font-size:13px;color:#999;margin-top:4px;line-height:1.4}
+.result-meta{font-size:11px;color:#ccc;margin-top:6px;letter-spacing:0.2px}
+.no-results{text-align:center;color:#bbb;font-size:14px;margin-top:32px}
+.create-btn{font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:#5856D6;background:none;border:none;cursor:pointer;margin-top:12px}
+.create-btn:hover{opacity:0.7}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Room Canvas ── */
+.canvas{position:fixed;inset:0;width:100%;height:100%;outline:none;animation:canvasIn 0.5s cubic-bezier(0.16,1,0.3,1)}
+@keyframes canvasIn{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}
+
+/* ── Cursor text ── */
+.cursor-text{position:fixed;pointer-events:none;z-index:99;font-size:28px;font-weight:900;letter-spacing:-0.8px;line-height:1.3;color:#000;white-space:pre-wrap;max-width:480px}
+
+/* ── Pin animation ── */
+.note-pin{position:absolute;animation:pinDrop 0.5s cubic-bezier(0.34,1.56,0.64,1) both}
+@keyframes pinDrop{
+  from{opacity:0;transform:scale(1.3);filter:blur(4px)}
+  50%{opacity:1;transform:scale(0.95);filter:blur(0)}
+  to{opacity:1;transform:scale(1);filter:blur(0)}
+}
+.note-text{font-size:20px;font-weight:900;letter-spacing:-0.5px;line-height:1.4;color:#000;max-width:360px;white-space:pre-wrap}
+.note-meta{font-size:10px;font-weight:400;color:#bbb;margin-top:4px;letter-spacing:0.2px}
+.note-limit{position:fixed;bottom:24px;right:24px;font-size:12px;color:#ccc;z-index:50}
+
+/* ── D3 links ── */
+.link-line{stroke:#eee;stroke-width:1;fill:none}
+
+/* ── Remote cursors ── */
+.remote-cursor{position:fixed;pointer-events:none;z-index:90;transition:left 0.15s ease-out,top 0.15s ease-out}
+.remote-cursor-line{width:2px;height:28px}
+.remote-cursor-name{position:absolute;top:-20px;left:4px;font-size:10px;font-weight:700;white-space:nowrap;letter-spacing:0.3px;padding:1px 5px}
+.remote-cursor-text{font-size:22px;font-weight:900;letter-spacing:-0.5px;line-height:1.3;white-space:pre-wrap;max-width:400px;margin-left:8px;margin-top:4px;opacity:0.85}
+
+/* ── Room toolbar ── */
+.room-bar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:12px 160px 12px 24px;background:rgba(255,255,255,0.9);backdrop-filter:blur(8px)}
+.room-bar .back{font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:#888;background:none;border:none;cursor:pointer}
+.room-bar .back:hover{color:#000}
+.room-bar .title{font-size:13px;font-weight:900;letter-spacing:-0.3px}
+.room-bar .people{font-size:11px;color:#5856D6;display:flex;align-items:center;gap:4px}
+
+/* ── Presence ── */
+.presence-dot{width:6px;height:6px;border-radius:50%;display:inline-block;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ── Sidebar ── */
+.sidebar{position:fixed;left:0;top:48px;bottom:0;width:320px;background:#fff;z-index:140;padding:25px;overflow-y:auto;transform:translateX(-100%);transition:transform 0.3s cubic-bezier(0.16,1,0.3,1);border-right:1px solid #f0f0f0}
+.sidebar.open{transform:translateX(0)}
+.sidebar-title{font-size:14px;font-weight:900;letter-spacing:-0.3px;margin-bottom:20px;color:#000}
+.sidebar-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #f5f5f5;transition:opacity 0.15s}
+.sidebar-item:last-child{border-bottom:none}
+.sidebar-item-main{flex:1;min-width:0;cursor:pointer}
+.sidebar-item-main:hover{opacity:0.5}
+.sidebar-item-title{font-size:16px;font-weight:900;letter-spacing:-0.3px;color:#000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-item-meta{font-size:10px;font-weight:400;color:#bbb;margin-top:4px;letter-spacing:0.2px}
+.love-btn{background:none;border:none;padding:6px;cursor:pointer;color:#d4d4d8;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:color 0.15s,background 0.15s}
+.love-btn svg{width:15px;height:15px}
+.love-btn:hover{background:#f5f5f5;color:#9ca3af}
+.love-btn.on{color:#ef4444}
+.love-btn.on:hover{color:#dc2626}
+.sidebar-search{width:100%;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;padding:10px 0;border:none;border-bottom:2px solid #000;outline:none;background:none;caret-color:#5856D6;margin-bottom:20px;letter-spacing:-0.2px}
+.sidebar-search:focus{border-color:#5856D6}
+.sidebar-search::placeholder{color:#ddd;font-weight:400}
+
+/* ── Orbit animation (CursorOrbit) ── */
+@keyframes orbit{0%{transform:scale(1);opacity:0.3}100%{transform:scale(2);opacity:0}}
+
+/* ── Electric jitter (central node mode A) ── */
+@keyframes jitter{0%,100%{transform:translate(0,0)}25%{transform:translate(-0.5px,0.3px)}50%{transform:translate(0.4px,-0.5px)}75%{transform:translate(-0.3px,-0.2px)}}
+
+/* ── Breathing glow (central node mode C — default) ── */
+@keyframes glow{0%,100%{text-shadow:0 0 8px rgba(255,138,0,0.2),0 0 20px rgba(255,138,0,0.08)}50%{text-shadow:0 0 16px rgba(255,138,0,0.4),0 0 40px rgba(255,138,0,0.15)}}
+
+/* ── Floaty sway for note nodes ── */
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ── Typewriter for ghost cursors ── */
+@keyframes typewriter{from{width:0}to{width:100%}}
+
+/* ── Fade transitions ── */
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+
+/* ── Onboard canvas — native cursor always visible ── */
+.onboard-canvas{position:fixed;inset:0;width:100%;height:100%;outline:none}
+
+/* ── Figma-style cursor (dev toggle: figmaCursor) ────────────────
+   Classic angular arrow, black fill + white stroke + soft shadow.
+   Hotspot anchored at the tip (4,4). Applied to both canvas surfaces
+   and any pointer-enabled element that sits on top of them. */
+html[data-dev-figma-cursor="1"] .canvas,
+html[data-dev-figma-cursor="1"] .onboard-canvas,
+html[data-dev-figma-cursor="1"] .canvas *,
+html[data-dev-figma-cursor="1"] .onboard-canvas *{
+  cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><defs><filter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'><feDropShadow dx='0.4' dy='1' stdDeviation='0.9' flood-color='%23000' flood-opacity='0.35'/></filter></defs><path filter='url(%23s)' d='M6 4 L13.07 21 L15.58 13.61 L23 11.07 Z' fill='%23000' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/></svg>") 6 4,auto;
+}
+
+/* Buttons + links that appear inside canvas keep the pointer flavor via text cursor
+   where it makes sense — but we still want the figma arrow on the canvas bg, so leave
+   .canvas children alone and only specialize actual buttons. */
+html[data-dev-figma-cursor="1"] .canvas button,
+html[data-dev-figma-cursor="1"] .onboard-canvas button,
+html[data-dev-figma-cursor="1"] .canvas a,
+html[data-dev-figma-cursor="1"] .onboard-canvas a{
+  cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><defs><filter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'><feDropShadow dx='0.4' dy='1' stdDeviation='0.9' flood-color='%23000' flood-opacity='0.35'/></filter></defs><path filter='url(%23s)' d='M6 4 L13.07 21 L15.58 13.61 L23 11.07 Z' fill='%235856D6' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/></svg>") 6 4,pointer;
+}
+
+/* ── Cursor orbit ── */
+.cursor-orbit{position:relative;display:inline-block}
+.cursor-orbit__dot{border-radius:50%}
+.cursor-orbit__ring{position:absolute;border-radius:50%;animation:orbit var(--orbit-speed,1.5s) ease-out infinite}
+
+/* ── Ghost cursors ── */
+.ghost-cursors{position:fixed;inset:0;pointer-events:none;z-index:10;transition:opacity 0.3s}
+.ghost-cursors.hidden{opacity:0}
+.ghost{position:absolute;display:flex;align-items:center;gap:8px;opacity:0;animation:fadeIn 0.8s ease-out forwards}
+.ghost__text{font-size:14px;font-weight:700;overflow:hidden;white-space:nowrap;animation:typewriter 2.5s steps(30,end) forwards}
+
+/* ── Mission note — top-center slide-in banner shown at app start ── */
+.mission-note{
+  position:fixed;
+  top:14px;
+  left:50%;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  max-width:560px;
+  background:#fff;
+  border:1px solid #ececf0;
+  border-radius:999px;
+  padding:10px 14px 10px 18px;
+  font-family:'Inter',sans-serif;
+  font-size:12px;
+  font-weight:600;
+  color:#2d2d33;
+  letter-spacing:-0.15px;
+  line-height:1.4;
+  box-shadow:0 8px 24px rgba(0,0,0,0.08),0 2px 6px rgba(0,0,0,0.04);
+  opacity:0;
+  transform:translate(-50%,-140%);
+  transition:opacity 0.55s cubic-bezier(0.22,0.61,0.36,1),transform 0.55s cubic-bezier(0.22,0.61,0.36,1);
+  z-index:260;
+  pointer-events:all;
+}
+.mission-note.visible{opacity:1;transform:translate(-50%,0)}
+.mission-note__emoji{font-size:15px;flex-shrink:0}
+.mission-note__body{white-space:normal}
+.mission-note__tagline{color:#5856D6;font-weight:800}
+.mission-note__close{width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:999px;color:#bbb;cursor:pointer;padding:0;transition:background 0.15s,color 0.15s}
+.mission-note__close:hover{background:#f5f5f5;color:#555}
+
+/* On narrow screens collapse to a card below the room bar */
+@media (max-width:720px){
+  .mission-note{
+    top:60px;
+    max-width:calc(100vw - 32px);
+    border-radius:12px;
+    padding:12px 14px;
+  }
+}
+
+/* ── Founder note — dismissible toast bottom-right ── */
+.founder-note{
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  max-width:320px;
+  background:#fff;
+  border:1px solid #ececf0;
+  border-radius:12px;
+  padding:16px 18px 14px;
+  font-family:'Inter',sans-serif;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08),0 2px 6px rgba(0,0,0,0.04);
+  opacity:0;
+  transform:translateY(20px) scale(0.98);
+  transition:opacity 0.4s cubic-bezier(0.22,0.61,0.36,1),transform 0.4s cubic-bezier(0.22,0.61,0.36,1);
+  z-index:250;
+  pointer-events:all;
+}
+.founder-note.visible{opacity:1;transform:translateY(0) scale(1)}
+.founder-note__emoji{font-size:20px;margin-bottom:6px}
+.founder-note__body{font-size:12px;font-weight:500;color:#4b4b52;line-height:1.5;letter-spacing:-0.1px}
+.founder-note__cta{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:#5856D6;text-decoration:none;letter-spacing:-0.1px}
+.founder-note__cta:hover{color:#3f3ea6}
+.founder-note__close{position:absolute;top:8px;right:8px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:6px;color:#bbb;cursor:pointer;transition:background 0.15s,color 0.15s;padding:0}
+.founder-note__close:hover{background:#f5f5f5;color:#555}
+
+/* ── Creative hooks — aspirational phrases that ease in / out on the onboard screen ── */
+.creative-hook{
+  position:fixed;
+  max-width:260px;
+  font-family:'Inter',sans-serif;
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:-0.3px;
+  line-height:1.3;
+  pointer-events:none;
+  z-index:11;
+  white-space:normal;
+  text-shadow:0 1px 0 rgba(255,255,255,0.6);
+  will-change:opacity,transform;
+}
+
+/* ── Onboard hint — three lines, inverted triangle shape ── */
+.onboard-hint{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:700;color:#ccc;pointer-events:none;z-index:5;transition:opacity 0.3s;display:flex;flex-direction:column;align-items:center;gap:6px;letter-spacing:-0.2px;text-align:center;line-height:1.2}
+.onboard-hint.hidden{opacity:0}
+.onboard-hint__line-1{font-size:20px}
+.onboard-hint__line-2{font-size:16px;color:#d4d4d4}
+.onboard-hint__line-3{font-size:13px;color:#dcdcdc;letter-spacing:0.2px}
+
+/* ── HintText — reusable slide-in notification, top-right anchored ── */
+@keyframes hintSlideIn{
+  0%{opacity:0;transform:translate(-110vw,30vh)}
+  55%{opacity:1;transform:translate(6px,-4px)}
+  100%{opacity:1;transform:translate(0,0)}
+}
+.hint-text{position:fixed;top:68px;right:32px;max-width:280px;font-size:13px;font-weight:600;color:#aaa;letter-spacing:-0.1px;line-height:1.45;text-align:right;pointer-events:none;z-index:60;animation:hintSlideIn 0.95s cubic-bezier(0.22,0.61,0.36,1) both}
+
+/* ── Search animation ── */
+.search-anim{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;animation:fadeIn 0.2s ease-out}
+.search-anim__label{font-size:14px;color:#999;margin-top:24px}
+.search-anim__query{font-size:18px;font-weight:900;color:#000;letter-spacing:-0.3px;margin-top:4px}
+.search-anim__status{font-size:12px;color:#bbb;margin-top:16px}
+
+/* ── Central node ── */
+.central-node{position:absolute;pointer-events:none;z-index:10}
+.central-node__text{font-size:20px;font-weight:900;letter-spacing:-0.5px;color:#FF8A00;white-space:pre-wrap;max-width:280px;line-height:1.4}
+.central-node--glow .central-node__text{animation:glow 2.5s ease-in-out infinite}
+.central-node--jitter .central-node__text{animation:jitter 0.15s infinite}
+.central-node__orbit{position:absolute;top:-4px;left:-4px}
+
+/* ── Central node polish (dev toggle: centralNodePolish) ────────
+   Spring entrance, orange color pulse, and two small orbiting
+   particles around the text. Gated so it can be A/B compared. */
+@keyframes centralPop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(0.6)}
+  60%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes centralHue{
+  0%,100%{color:#FF8A00}
+  50%{color:#FFB547}
+}
+@keyframes centralParticleA{
+  0%{transform:translate(0,0) scale(1);opacity:0.9}
+  50%{transform:translate(42px,-16px) scale(0.7);opacity:0.35}
+  100%{transform:translate(0,0) scale(1);opacity:0.9}
+}
+@keyframes centralParticleB{
+  0%{transform:translate(0,0) scale(1);opacity:0.8}
+  50%{transform:translate(-34px,18px) scale(0.6);opacity:0.3}
+  100%{transform:translate(0,0) scale(1);opacity:0.8}
+}
+html[data-dev-central-node-polish="1"] .central-node{
+  animation:centralPop 0.9s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+html[data-dev-central-node-polish="1"] .central-node--glow .central-node__text{
+  animation:glow 2.5s ease-in-out infinite,centralHue 4s ease-in-out infinite;
+}
+html[data-dev-central-node-polish="1"] .central-node--jitter .central-node__text{
+  animation:jitter 0.15s infinite,centralHue 4s ease-in-out infinite;
+}
+html[data-dev-central-node-polish="1"] .central-node::before,
+html[data-dev-central-node-polish="1"] .central-node::after{
+  content:'';
+  position:absolute;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#FF8A00;
+  box-shadow:0 0 8px rgba(255,138,0,0.5);
+  pointer-events:none;
+}
+html[data-dev-central-node-polish="1"] .central-node::before{
+  top:-10px;
+  left:14px;
+  animation:centralParticleA 3.2s ease-in-out infinite;
+}
+html[data-dev-central-node-polish="1"] .central-node::after{
+  bottom:-8px;
+  right:12px;
+  animation:centralParticleB 3.8s ease-in-out infinite 0.4s;
+}
+
+/* ── Floaty note pins ── */
+.note-pin.floaty{animation:pinDrop 0.5s cubic-bezier(0.34,1.56,0.64,1) both,floaty var(--float-dur,4s) ease-in-out infinite 0.5s}
+
+/* ── Top-right control cluster (donate + settings) ── */
+.donate-btn{position:fixed;top:12px;right:24px;z-index:200;display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;letter-spacing:-0.1px;color:#1a1a1a;background:#fff;border:1px solid #e4e4e7;border-radius:6px;padding:6px 12px;text-decoration:none;cursor:pointer;transition:background 0.15s,border-color 0.15s}
+.donate-btn:hover{background:#fafafa;border-color:#d4d4d8}
+.donate-btn svg{color:#ef4444}
+.settings-btn{position:fixed;top:12px;right:110px;z-index:200;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;font-family:'Inter',sans-serif;color:#6b6b70;background:#fff;border:1px solid #e4e4e7;border-radius:6px;padding:0;cursor:pointer;transition:background 0.15s,border-color 0.15s,color 0.15s}
+.settings-btn:hover{background:#fafafa;border-color:#d4d4d8;color:#1a1a1a}
+.settings-btn svg{width:14px;height:14px}
+
+/* ── Drawer (vaul) ── */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:500}
+.drawer-content{background:#fff;display:flex;flex-direction:column;border-top-left-radius:16px;border-top-right-radius:16px;height:80%;max-height:680px;margin-top:24px;position:fixed;bottom:0;left:0;right:0;z-index:501;outline:none}
+.drawer-handle{width:40px;height:4px;flex-shrink:0;border-radius:999px;background:#e4e4e7;margin:12px auto 0}
+.drawer-inner{padding:24px 28px 40px;max-width:520px;margin:0 auto;width:100%;overflow-y:auto}
+.drawer-title{font-family:'Inter',sans-serif;font-size:22px;font-weight:900;letter-spacing:-0.6px;color:#000;margin-top:16px}
+.drawer-subtitle{font-family:'Inter',sans-serif;font-size:13px;font-weight:400;color:#999;margin-top:4px;margin-bottom:24px}
+.drawer-section{display:flex;flex-direction:column;gap:0;background:#fafafa;border-radius:12px;border:1px solid #f0f0f0;overflow:hidden}
+.drawer-row{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #f0f0f0;transition:background 0.15s}
+.drawer-row:last-child{border-bottom:none}
+.drawer-row:hover{background:#f5f5f5}
+.drawer-row-main{flex:1;min-width:0;padding-right:12px}
+.drawer-row-title{font-size:14px;font-weight:700;letter-spacing:-0.2px;color:#000}
+.drawer-row-meta{font-size:12px;font-weight:400;color:#999;margin-top:2px}
+.drawer-section-label{font-size:11px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;color:#aaa;margin-top:20px;margin-bottom:8px;padding-left:2px}
+.drawer-section-label:first-of-type{margin-top:8px}
+
+/* iOS-style switch */
+.dev-switch{position:relative;flex-shrink:0;width:40px;height:24px;background:#e4e4e7;border:none;border-radius:999px;cursor:pointer;padding:0;transition:background 0.22s cubic-bezier(0.22,0.61,0.36,1)}
+.dev-switch.on{background:#34C759}
+.dev-switch__thumb{position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,0.2),0 1px 1px rgba(0,0,0,0.1);transition:transform 0.22s cubic-bezier(0.22,0.61,0.36,1)}
+.dev-switch.on .dev-switch__thumb{transform:translateX(16px)}
+
+/* ── Sidebar segmented control — glass depth effect ── */
+/* Container: darker sunken well so the white buttons shine on top */
+.seg-control{
+  display:flex;
+  background:linear-gradient(180deg,#b8b8c2,#a8a8b4);
+  border-radius:12px;
+  padding:4px;
+  gap:4px;
+  margin-bottom:20px;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,0.22),inset 0 0 0 0.5px rgba(0,0,0,0.08);
+}
+/* Inactive button: softer translucent white pill — still distinct from the dark trough */
+.seg-btn{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-family:'Inter',sans-serif;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:-0.2px;
+  color:#3a3a40;
+  background:rgba(255,255,255,0.68);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  border:none;
+  border-radius:8px;
+  padding:8px 10px;
+  cursor:pointer;
+  box-shadow:0 0 0 0.5px rgba(0,0,0,0.05),0 1px 1px rgba(255,255,255,0.9) inset;
+  transition:background 0.2s ease,color 0.2s ease,box-shadow 0.2s ease,transform 0.2s ease;
+}
+.seg-btn:hover{background:rgba(255,255,255,0.88);color:#000}
+/* Active: crisp bright white with pronounced lift — maximum contrast against dark well */
+.seg-btn.active{
+  background:#fff;
+  color:#000;
+  box-shadow:0 4px 10px rgba(0,0,0,0.18),0 0 0 0.5px rgba(0,0,0,0.08),0 1px 0 rgba(255,255,255,1) inset;
+}
+.seg-btn svg{width:14px;height:14px}

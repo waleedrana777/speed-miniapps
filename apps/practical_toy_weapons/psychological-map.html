@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psychological map — tracking matrix</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<style>
+body{max-width:52rem}
+.track-wrap{margin-top:32px}
+.track-wrap h2{margin-bottom:12px}
+.track-hint{font-size:14px;color:#666;margin-bottom:16px;max-width:44em;line-height:1.45}
+table.track{border-collapse:collapse;width:100%;font-size:14px}
+table.track th,table.track td{border:1px solid #eee;padding:10px 8px;vertical-align:middle}
+table.track th{background:#fafafa;font-size:13px}
+table.track tr:nth-child(even) td{background:#fcfcfc}
+table.track input[type="range"]{width:100%;max-width:140px;accent-color:#5856D6}
+table.track input.note{width:100%;min-width:120px;font:inherit;font-size:13px;border:none;border-bottom:1px solid #ccc;padding:4px 0;background:transparent}
+table.track input.note:focus{outline:none;border-color:#5856D6}
+.val-mini{font-size:12px;color:#888;min-width:28px;display:inline-block}
+.lead{font-size:15px;color:#333;line-height:1.55;margin-bottom:20px;max-width:46em}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Psychological map</h1>
+</div>
+
+<p class="lead">Tracking matrix for the tool cluster: fill where energy, agency, speech, and truth sit <em>this week</em>. Key <code>psychological_map</code>. Semantics + full tool matrix live in markdown (repo): <a href="docs/psychological-map-semantics.md">psychological-map-semantics.md</a> · <a href="docs/tools-matrix.md">tools-matrix.md</a> · <a href="docs/README.md">docs/README.md</a>.</p>
+
+<section class="track-wrap" aria-labelledby="track-h">
+<h2 id="track-h">Personal tracking matrix</h2>
+<p class="track-hint">0 = not true for you right now · 100 = fully true. Notes are yours — short reminders. Save loads everything into <code>localStorage</code> under <code>psychological_map</code>.</p>
+<div id="trackMount"></div>
+<button class="btn primary" type="button" id="save" style="margin-top:20px">Save matrix</button>
+<p class="meta" id="hint"></p>
+<p class="meta" style="margin-top:24px"><a href="index.html">Index</a></p>
+</section>
+
+<script>
+(function () {
+  var KEY = 'psychological_map';
+
+  var ROWS = [
+    { id: 'perfectionism_dream_cope', label: 'Perfectionism → dream → waste → cope chain active' },
+    { id: 'refuse_shit', label: 'Refusing to take shit (standards)' },
+    { id: 'responsibility_agency', label: 'Taking responsibility / agency' },
+    { id: 'self_sympathy_fraud', label: 'Self-sympathy, blame, fraud reality (trap)' },
+    { id: 'analogies_speech', label: 'Using analogies & clear speech' },
+    { id: 'easy_redirect', label: 'Easy Q + positive redirection (vs fight-to-convince)' },
+    { id: 'simple_reverse_q', label: 'Simple / reverse questions to break frames' },
+    { id: 'framing_assumptions', label: 'Framing + letting their assumptions fill gaps' },
+    { id: 'questions_heard', label: 'Questions so they speak & feel heard' },
+    { id: 'silence_power', label: 'Silence → fascination / curiosity' },
+    { id: 'truth_reality', label: 'Truth / reality wins — not lying to cope' },
+    { id: 'bravery_attractive', label: 'Bravery + truth in conversation' },
+  ];
+
+  function load() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function save(data) {
+    data._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(data));
+    return data._ts;
+  }
+
+  function escAttr(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;');
+  }
+
+  var data = load();
+  var mount = document.getElementById('trackMount');
+
+  var html = '<table class="track"><thead><tr><th>Theme</th><th style="width:160px">0–100</th><th>Note</th></tr></thead><tbody>';
+  ROWS.forEach(function (r) {
+    var row = data[r.id] || {};
+    var sc = row.score != null ? row.score : 50;
+    var note = row.note != null ? escAttr(row.note) : '';
+    html += '<tr data-row="' + r.id + '">';
+    html += '<td>' + r.label + '</td>';
+    html += '<td><input type="range" class="tr-score" data-id="' + r.id + '" min="0" max="100" value="' + sc + '"> <span class="val-mini tr-val">' + sc + '</span></td>';
+    html += '<td><input type="text" class="note tr-note" data-id="' + r.id + '" placeholder="…" value="' + note + '"></td>';
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  mount.innerHTML = html;
+
+  mount.querySelectorAll('.tr-score').forEach(function (el) {
+    el.addEventListener('input', function () {
+      var tr = el.closest('tr');
+      if (tr) tr.querySelector('.tr-val').textContent = el.value;
+    });
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = { _version: 1 };
+    ROWS.forEach(function (r) {
+      var range = mount.querySelector('.tr-score[data-id="' + r.id + '"]');
+      var noteEl = mount.querySelector('.tr-note[data-id="' + r.id + '"]');
+      next[r.id] = {
+        score: range ? +range.value : 50,
+        note: noteEl ? noteEl.value : '',
+      };
+    });
+    var ts = save(next);
+    document.getElementById('hint').textContent = 'Saved ' + ts.slice(0, 19) + 'Z';
+  });
+})();
+</script>
+</body>
+</html>

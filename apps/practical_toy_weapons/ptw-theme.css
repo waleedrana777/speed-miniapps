@@ -1,0 +1,118 @@
+/* PTW dark theme — activated via html[data-theme="dark"] */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  color: #e4e4e4;
+  background: #0d0d0d;
+}
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] .scale label {
+  color: #f0f0f0;
+}
+html[data-theme="dark"] .meta,
+html[data-theme="dark"] small,
+html[data-theme="dark"] .val,
+html[data-theme="dark"] .meter-label,
+html[data-theme="dark"] .meter-legend,
+html[data-theme="dark"] code {
+  color: #9a9a9a;
+}
+html[data-theme="dark"] a {
+  color: #9b99ff;
+}
+html[data-theme="dark"] a:hover {
+  opacity: 0.85;
+}
+html[data-theme="dark"] .btn {
+  color: #a8a6ff;
+}
+html[data-theme="dark"] .btn.primary {
+  color: #fff;
+  background: #5856d6;
+}
+html[data-theme="dark"] .btn.primary:hover {
+  background: #6e6ce0;
+}
+html[data-theme="dark"] .card {
+  border-bottom-color: #2a2a2a;
+}
+html[data-theme="dark"] .grid .card p {
+  color: #b8b8b8;
+}
+html[data-theme="dark"] .doc-link {
+  color: #888;
+}
+html[data-theme="dark"] .input,
+html[data-theme="dark"] input[type="text"].note,
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"] {
+  color: #e4e4e4;
+  border-bottom-color: #555;
+  background: transparent;
+}
+html[data-theme="dark"] .scale {
+  border-bottom-color: #2a2a2a;
+}
+html[data-theme="dark"] .meter-track {
+  background: #2a2a2a;
+}
+html[data-theme="dark"] .meter-cap {
+  background: #ccc;
+}
+html[data-theme="dark"] table.matrix th,
+html[data-theme="dark"] table.track th {
+  background: #1a1a1a;
+  border-color: #333;
+}
+html[data-theme="dark"] table.matrix td,
+html[data-theme="dark"] table.matrix th,
+html[data-theme="dark"] table.track td,
+html[data-theme="dark"] table.track th {
+  border-color: #333;
+}
+html[data-theme="dark"] table.track tr:nth-child(even) td {
+  background: #121212;
+}
+html[data-theme="dark"] .track-hint {
+  color: #9a9a9a;
+}
+html[data-theme="dark"] .lead {
+  color: #d0d0d0;
+}
+html[data-theme="dark"] .lead strong {
+  color: #f4f4f4;
+}
+html[data-theme="dark"] .meta-top,
+html[data-theme="dark"] .tagline {
+  color: #9a9a9a;
+}
+html[data-theme="dark"] .rally {
+  background: #1a1830;
+  border-left-color: #5856d6;
+  color: #ddd;
+}
+html[data-theme="dark"] .pouch {
+  box-shadow: inset 0 0 0 1px #444;
+  color: #e4e4e4;
+}
+html[data-theme="dark"] .cell {
+  background: #1a1a1a;
+  box-shadow: inset 0 0 0 1px #333;
+}
+html[data-theme="dark"] .eye {
+  background: #1a1a1a;
+  box-shadow: inset 0 0 0 1px #ccc;
+}
+html[data-theme="dark"] .eye .pupil {
+  background: #e4e4e4;
+}
+
+/* Floating toggle — base styles in JS; dark state */
+html[data-theme="dark"] .ptw-theme-btn {
+  background: #2a2848 !important;
+  color: #e8e8ff !important;
+  box-shadow: inset 0 0 0 1px #5856d6;
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silence · truth · weight</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.lead{font-size:15px;color:#222;line-height:1.6;margin-bottom:20px;max-width:46em}
+.lead p{margin:0 0 12px}
+.lead strong{color:#000}
+.meta-top{font-size:14px;color:#666;margin-bottom:20px;max-width:46em;line-height:1.45}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Silence · truth · weight</h1>
+</div>
+
+<div class="lead">
+  <p><strong>Silence</strong> is often <strong>filled</strong> when there is <strong>no real attention</strong> — people pour in <strong>words</strong> trying to <strong>capture attention</strong> and signal “interest” with <strong>full speech</strong>. <strong>Speaking to fill silence</strong> is a <strong>fallacy</strong>: silence is not automatically wrong; noise is not automatically truth.</p>
+  <p><strong>See patterns, not events or talk.</strong> Single moments and clever lines mislead; the <strong>repeatable structure</strong> (incentives, status, leverage, who needs what) is what you steer on.</p>
+  <p>The <strong>inverse</strong> of anxious noise: <strong>silence is power</strong> — it signals you’re <strong>not insecure</strong> about whether you’ll <strong>get attention</strong>. The interaction stays <strong>reality-based</strong>: you’re not auditioning; you’re present.</p>
+  <p>Anything that is <strong>not reality and not true</strong> is <strong>empty</strong> — a life built on that is a life of <strong>lies</strong>. <strong>Lies are not real</strong> and <strong>not reality</strong>. They cost you without depositing weight.</p>
+  <p><strong>Heavy strength</strong> paired with <strong>truth</strong> is what people <strong>respect</strong> — it lands without begging. You don’t need to flood the room to hold it.</p>
+  <p>Pair: <a href="conversation.html">conversation</a>, <a href="listening.html">listening</a>, <a href="words.html">words</a>, <a href="reality.html">reality</a>, <a href="shit-rationalism.html">shit rationalism</a>, <a href="analogies-inverses.html">analogies &amp; inverses</a>.</p>
+</div>
+
+<p class="meta-top"><code>silence_truth</code> — rate lately (0–100). <strong>1–2</strong> = traps (high bad). <strong>3–4</strong> = speech power (high good). <strong>5–6</strong> = perception / secure silence (high good).</p>
+
+<div id="wrap"></div>
+
+<button class="btn primary" type="button" id="save">Save snapshot</button>
+<p class="meta" id="hint"></p>
+<p class="meta"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'silence_truth';
+
+  var DEFS = [
+    { id: 'fill_silence_fallacy', label: 'Speaking just to fill silence', hint: 'High = you talk to kill quiet, not because something true needs saying.' },
+    { id: 'words_to_steal_attention', label: 'Full words to grab attention / “interest”', hint: 'High = word-flood when no attention was earned; performance.' },
+    { id: 'truth_density', label: 'Truth density in what you say', hint: 'High = few lies, few ornaments; speech maps reality.' },
+    { id: 'strength_truth_respect', label: 'Heavy strength + truth (weight)', hint: 'High = you carry weight; people can respect the line without flattery.' },
+    { id: 'patterns_over_events', label: 'Patterns over events / talk', hint: 'High = you read structure and incentives, not only what was said today.' },
+    { id: 'silence_secure_reality', label: 'Silence = OK · no attention panic · reality-based', hint: 'High = comfortable silence; not auditioning; interaction stays real.' },
+  ];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  var data = load();
+  var wrap = document.getElementById('wrap');
+
+  DEFS.forEach(function (d) {
+    var sec = document.createElement('div');
+    sec.className = 'scale';
+    sec.innerHTML =
+      '<label for="' + d.id + '">' + d.label + '</label>' +
+      '<p class="meta">' + d.hint + '</p>' +
+      '<input type="range" id="' + d.id + '" min="0" max="100" value="' + (data[d.id] != null ? data[d.id] : 50) + '">' +
+      '<div class="val" id="' + d.id + '_v"></div>';
+    wrap.appendChild(sec);
+    var input = document.getElementById(d.id);
+    var val = document.getElementById(d.id + '_v');
+    function upd() { val.textContent = input.value; }
+    input.addEventListener('input', upd);
+    upd();
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = {};
+    DEFS.forEach(function (d) { next[d.id] = +document.getElementById(d.id).value; });
+    next._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(next));
+    document.getElementById('hint').textContent = 'Saved ' + next._ts.slice(0, 19) + 'Z';
+  });
+})();
+</script>
+</body>
+</html>

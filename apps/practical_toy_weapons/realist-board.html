@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Realist board · rules &amp; power</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.lead{font-size:15px;color:#222;line-height:1.6;margin-bottom:20px;max-width:46em}
+.lead p{margin:0 0 12px}
+.lead strong{color:#000}
+.meta-top{font-size:14px;color:#666;margin-bottom:20px;max-width:46em;line-height:1.45}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Realist board · rules &amp; power</h1>
+</div>
+
+<div class="lead">
+  <p><strong>Morality-as-performance</strong> is a trap: it invites <strong>exploitation anchors</strong>, <strong>expectations</strong>, and <strong>sympathy seekers</strong> — energy leeches dressed as virtue. It can get you <strong>killed</strong> socially and strategically. Better: be a <strong>realist</strong> who stays <strong>positive</strong> because you <strong>know the rules of the game</strong> — that is the strongest default seat.</p>
+  <p><strong>Hierarchy is made of positions.</strong> To climb, you need <strong>a position at the base</strong> — a role, a line, a seat at the table — then <strong>sheer work</strong> and <strong>leverage on smaller pieces</strong> (the chess metaphor: <strong>pawn → knight / bishop → rook</strong> holding <strong>lines → king / queen</strong>). Some skip toward <strong>being the board itself</strong>: the frame that makes everyone else move. <em>“A man is as powerful as he thinks he is”</em> is often <strong>practicing power every day</strong> in disguise.</p>
+  <p><strong>Boss posture</strong>: <strong>never submit to fallacies</strong> — yours or theirs. <strong>Unpredictability</strong> is one of the largest edges going; pair it with <strong>intermittent rewards</strong> so nobody maps you cleanly.</p>
+  <p><strong>Stick to reality</strong> and you don’t lose the real game — you <strong>compress error</strong>. <strong>Lower what people expect from you publicly</strong>; <strong>win privately</strong>. Don’t get <strong>scammed</strong>; don’t <strong>leak energy</strong> to <strong>predatory or pleasure-trap</strong> rooms. <strong>Thrive in pain / discipline environments</strong> — that’s where the stack builds.</p>
+  <p>Pair: <a href="shit-rationalism.html">shit rationalism</a>, <a href="ungovernable.html">ungovernable</a>, <a href="boundaries.html">boundaries</a>, <a href="knight.html">knight</a>, <a href="energy.html">energy</a>.</p>
+</div>
+
+<p class="meta-top"><code>realist_board</code> — rate what is true <em>lately</em> (0–100). Direction in each hint.</p>
+
+<div id="wrap"></div>
+
+<button class="btn primary" type="button" id="save">Save snapshot</button>
+<p class="meta" id="hint"></p>
+<p class="meta"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'realist_board';
+
+  var DEFS = [
+    { id: 'morality_exploit_trap', label: 'Morality-performance trap (anchors / sympathy leeches)', hint: 'High = you are feeding exploiters, expectations, moral blackmail.' },
+    { id: 'realist_rules_game', label: 'Realist + positive · know the rules', hint: 'High = you see the game clearly and still play forward.' },
+    { id: 'has_position_climb', label: 'Have a base position to climb from', hint: 'High = you occupy a real square (role, leverage line), not invisible.' },
+    { id: 'chess_ladder_motion', label: 'Pawn → piece → lines → royalty / board', hint: 'High = you are moving up the leverage ladder with intent.' },
+    { id: 'practice_power_daily', label: 'Embodied power · daily practice', hint: 'High = power is rehearsed in actions, not only imagined.' },
+    { id: 'reject_fallacy', label: 'Do not submit to fallacies', hint: 'High = you cut bad arguments and self-deception.' },
+    { id: 'unpredictable_intermittent', label: 'Unpredictability + intermittent rewards', hint: 'High = hard to map; rewards not on a schedule they can farm.' },
+    { id: 'reality_wins', label: 'Stick to reality (error compression)', hint: 'High = you align with facts; you don’t lose the long game to fantasy.' },
+    { id: 'lower_expect_private_win', label: 'Lower public expectations · win privately', hint: 'High = under-promise surface; stack real wins off-camera.' },
+    { id: 'pain_env_thrive', label: 'Thrive in discipline / pain environments', hint: 'High = you grow under pressure; not drained by pleasure-trap rooms.' },
+  ];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  var data = load();
+  var wrap = document.getElementById('wrap');
+
+  DEFS.forEach(function (d) {
+    var sec = document.createElement('div');
+    sec.className = 'scale';
+    sec.innerHTML =
+      '<label for="' + d.id + '">' + d.label + '</label>' +
+      '<p class="meta">' + d.hint + '</p>' +
+      '<input type="range" id="' + d.id + '" min="0" max="100" value="' + (data[d.id] != null ? data[d.id] : 50) + '">' +
+      '<div class="val" id="' + d.id + '_v"></div>';
+    wrap.appendChild(sec);
+    var input = document.getElementById(d.id);
+    var val = document.getElementById(d.id + '_v');
+    function upd() { val.textContent = input.value; }
+    input.addEventListener('input', upd);
+    upd();
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = {};
+    DEFS.forEach(function (d) { next[d.id] = +document.getElementById(d.id).value; });
+    next._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(next));
+    document.getElementById('hint').textContent = 'Saved ' + next._ts.slice(0, 19) + 'Z';
+  });
+})();
+</script>
+</body>
+</html>

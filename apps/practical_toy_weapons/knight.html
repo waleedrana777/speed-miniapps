@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knight · base &amp; rooms</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.lead{font-size:15px;color:#222;line-height:1.6;margin-bottom:20px;max-width:46em}
+.lead p{margin:0 0 12px}
+.lead strong{color:#000}
+.meta-top{font-size:14px;color:#666;margin-bottom:20px;max-width:46em;line-height:1.45}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Knight · base &amp; rooms</h1>
+</div>
+
+<div class="lead">
+  <p>You can only be a <strong>Knight</strong> if you have a <strong>solid home base</strong> — a place, rhythm, and spine that return you to yourself. Without it you are a sword with no castle: you cannot hold ground, recover, or command a long game.</p>
+  <p>Every room you enter is <strong>territory</strong>. If you want to <strong>rule them all</strong>, you do not drift: you <strong>scan</strong> the room on entry and you <strong>study</strong> it — who holds attention, where status runs, what each person is feeding, exits and choke points, leverage lines. Map first; then move. The man who refuses to study the room is ruled by it.</p>
+  <p>The <strong>boss</strong> always carries <strong>pain resistance</strong> — not numbness, but capacity to absorb cost without folding. Around him, <strong>everyone else feels like a child</strong>: more reactive, more needy for frame. The <strong>strongest person in the room</strong> who also has <strong>character</strong> is the <strong>boss</strong> people follow — not loudest; <strong>weight</strong>. If he holds <strong>moral integrity</strong>, following his lead becomes <strong>hard to refuse</strong>: the line is clean, so the group can align without shame.</p>
+  <p>Pair with <a href="eyes.html">Eyes / room</a> for audience as eyes, and <a href="bond.html">Bond · social energy</a> when you engage.</p>
+</div>
+
+<p class="meta-top"><code>knight</code> — rate what is true <em>today</em> (0–100). Base + rooms + boss frame (pain, strength+character, integrity).</p>
+
+<div id="wrap"></div>
+
+<button class="btn primary" type="button" id="save">Save snapshot</button>
+<p class="meta" id="hint"></p>
+<p class="meta"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'knight';
+
+  var DEFS = [
+    { id: 'home_base_solid', label: 'Solid home base', hint: 'High = you have a real base (place, rhythm, recovery) — without it you are not a Knight.' },
+    { id: 'scan_on_entry', label: 'Scan on entry', hint: 'High = you actually sweep the room when you step in (people, tension, exits, center of gravity).' },
+    { id: 'study_the_room', label: 'Study / map the territory', hint: 'High = you go past vibe — you note incentives, egos, alliances, leverage.' },
+    { id: 'read_power_lines', label: 'Read who rules this room', hint: 'High = clear sense of status flow and who feeds whom.' },
+    { id: 'rule_from_discipline', label: 'Rule many rooms — discipline', hint: 'High = you intend to own the pattern: base + scan + study across rooms, not one lucky night.' },
+    { id: 'pain_resistance_boss', label: 'Pain resistance (boss frame)', hint: 'High = you absorb cost without folding; room feels the weight difference.' },
+    { id: 'strongest_character_room', label: 'Strongest in room + character = lead', hint: 'High = you are the gravitational boss by strength of character, not volume.' },
+    { id: 'moral_integrity_follow', label: 'Moral integrity → clean follow', hint: 'High = your line is straight enough that others can align without shame.' },
+  ];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  var data = load();
+  var wrap = document.getElementById('wrap');
+
+  DEFS.forEach(function (d) {
+    var sec = document.createElement('div');
+    sec.className = 'scale';
+    sec.innerHTML =
+      '<label for="' + d.id + '">' + d.label + '</label>' +
+      '<p class="meta">' + d.hint + '</p>' +
+      '<input type="range" id="' + d.id + '" min="0" max="100" value="' + (data[d.id] != null ? data[d.id] : 50) + '">' +
+      '<div class="val" id="' + d.id + '_v"></div>';
+    wrap.appendChild(sec);
+    var input = document.getElementById(d.id);
+    var val = document.getElementById(d.id + '_v');
+    function upd() { val.textContent = input.value; }
+    input.addEventListener('input', upd);
+    upd();
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = {};
+    DEFS.forEach(function (d) { next[d.id] = +document.getElementById(d.id).value; });
+    next._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(next));
+    document.getElementById('hint').textContent = 'Saved ' + next._ts.slice(0, 19) + 'Z';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention · health</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+<div class="toolbar"><a class="btn" href="home.html">←</a><h1>Attention · health metric</h1></div>
+<p class="meta"><code>attention</code> — “how much attention a person got in life” as health proxy (your self-rating).</p>
+<div id="wrap"></div>
+<button class="btn primary" type="button" id="save">Save</button>
+<p class="meta" id="hint"></p>
+<p class="meta"><a href="index.html">Index</a></p>
+<script>
+(function(){
+var KEY='attention';
+var DEFS=[
+ {id:'attention_received_life',label:'Attention received in life (felt)',hint:'Seen, chosen, mirrored — your metric.'},
+ {id:'attention_health_today',label:'Attention / care you got today',hint:'Micro doses count.'}
+];
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return{};}}
+var data=load(),wrap=document.getElementById('wrap');
+DEFS.forEach(function(d){
+ var sec=document.createElement('div');sec.className='scale';
+ sec.innerHTML='<label for="'+d.id+'">'+d.label+'</label><p class="meta">'+d.hint+'</p><input type="range" id="'+d.id+'" min="0" max="100" value="'+(data[d.id]!=null?data[d.id]:50)+'"><div class="val" id="'+d.id+'_v"></div>';
+ wrap.appendChild(sec);
+ var input=document.getElementById(d.id),val=document.getElementById(d.id+'_v');
+ function upd(){val.textContent=input.value;}
+ input.addEventListener('input',upd);upd();
+});
+document.getElementById('save').addEventListener('click',function(){
+ var next={};DEFS.forEach(function(d){next[d.id]=+document.getElementById(d.id).value;});
+ next._ts=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(next));
+ document.getElementById('hint').textContent='Saved.';
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy — daily pouches</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<style>
+.pouches{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0;align-items:center}
+.pouch{font:inherit;font-size:14px;width:36px;height:44px;border:none;cursor:pointer;color:#000;box-shadow:inset 0 0 0 1px #000;background:var(--pouch-bg,#eee)}
+.pouch.sel{outline:3px solid #5856D6;outline-offset:2px}
+.year{margin-top:32px}
+.year h2{margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;max-width:100%}
+@media(max-width:520px){.grid{grid-template-columns:repeat(13,1fr)}}
+.cell{aspect-ratio:1;min-width:0;background:#f2f2f2;box-shadow:inset 0 0 0 1px #ddd}
+.cell.filled{background:var(--cell, #888)}
+.legend{font-size:14px;color:#888;margin-top:16px}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Energy</h1>
+</div>
+<p class="meta">One pouch per step — orange (low) to green (high). Today’s pick saves to the year grid. “Superpower claimed” is the label you give the high end; we only store the step index.</p>
+
+<p class="meta" id="todayLabel"></p>
+<div class="pouches" id="pouches"></div>
+<p class="meta" id="saveHint"></p>
+
+<div class="year">
+  <h2>Year</h2>
+  <p class="meta">Last 364 days (rolling window). Hover a cell for date + step.</p>
+  <div class="grid" id="grid"></div>
+  <p class="legend">Empty = no entry. Darker green = higher step.</p>
+</div>
+
+<p class="meta" style="margin-top:32px"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var STEPS = 11;
+  var KEY = 'energy';
+
+  function orangeGreen(t) {
+    var r = Math.round(255 + (52 - 255) * t);
+    var g = Math.round(149 + (199 - 149) * t);
+    var b = Math.round(0 + (89 - 0) * t);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function todayKey() {
+    var d = new Date();
+    return d.toISOString().slice(0, 10);
+  }
+
+  function loadMap() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveMap(m) {
+    localStorage.setItem(KEY, JSON.stringify(m));
+  }
+
+  var map = loadMap();
+  var pouches = document.getElementById('pouches');
+  var tk = todayKey();
+
+  document.getElementById('todayLabel').textContent = 'Today: ' + tk;
+
+  for (var s = 0; s < STEPS; s++) {
+    (function (step) {
+      var t = step / (STEPS - 1);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pouch' + (map[tk] === step ? ' sel' : '');
+      b.style.setProperty('--pouch-bg', orangeGreen(t));
+      b.title = 'Step ' + step;
+      b.addEventListener('click', function () {
+        map = loadMap();
+        map[tk] = step;
+        saveMap(map);
+        pouches.querySelectorAll('.pouch').forEach(function (x, i) {
+          x.classList.toggle('sel', i === step);
+        });
+        document.getElementById('saveHint').textContent = 'Saved step ' + step + ' for ' + tk + '.';
+        renderGrid();
+      });
+      pouches.appendChild(b);
+    })(s);
+  }
+
+  if (map[tk] != null) {
+    document.getElementById('saveHint').textContent = 'Today already: step ' + map[tk] + '. Click to change.';
+  }
+
+  function renderGrid() {
+    map = loadMap();
+    var grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    var days = [];
+    for (var i = 363; i >= 0; i--) {
+      var d = new Date();
+      d.setDate(d.getDate() - i);
+      days.push(d.toISOString().slice(0, 10));
+    }
+    days.forEach(function (key) {
+      var c = document.createElement('div');
+      c.className = 'cell';
+      var v = map[key];
+      if (v != null) {
+        c.classList.add('filled');
+        var tt = v / (STEPS - 1);
+        c.style.setProperty('--cell', orangeGreen(tt));
+        c.title = key + ' → step ' + v;
+      } else {
+        c.title = key + ' — empty';
+      }
+      grid.appendChild(c);
+    });
+  }
+
+  renderGrid();
+})();
+</script>
+</body>
+</html>

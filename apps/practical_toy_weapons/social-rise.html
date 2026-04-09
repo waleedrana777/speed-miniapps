@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social rise · student &amp; coach</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.lead{font-size:15px;color:#222;line-height:1.6;margin-bottom:20px;max-width:46em}
+.lead p{margin:0 0 12px}
+.lead strong{color:#000}
+.meta-top{font-size:14px;color:#666;margin-bottom:20px;max-width:46em;line-height:1.45}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Social rise · student &amp; coach</h1>
+</div>
+
+<div class="lead">
+  <p>Being <strong>social</strong> <strong>hyper-escalates</strong> your progress in life: introductions, mirrors, feedback, luck surface area, and proof that you exist in the game. Isolation caps you; contact raises the ceiling.</p>
+  <p>It also <strong>smooths</strong> the climb from a <strong>depression</strong> or <strong>dark view</strong> toward the <strong>high rises</strong> — rhythm, other voices, and small wins in rooms that pull you back into daylight when you keep showing up.</p>
+  <p><strong>When the student is ready, the master appears</strong> — not superstition alone: readiness makes you <strong>notice</strong> teachers, <strong>ask</strong>, and <strong>act</strong>. The signal was often already there.</p>
+  <p>The <strong>coach always helps if you listen</strong> — the help is in the correction, the drill, the uncomfortable truth. Ear closed, no coach can land.</p>
+  <p>Pair: <a href="bond.html">Bond</a>, <a href="listening.html">Listening</a>, <a href="present.html">Present</a>, <a href="focus.html">Stress</a>.</p>
+</div>
+
+<p class="meta-top"><code>social_rise</code> — rate what is true <em>lately</em> (0–100).</p>
+
+<div id="wrap"></div>
+
+<button class="btn primary" type="button" id="save">Save snapshot</button>
+<p class="meta" id="hint"></p>
+<p class="meta"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'social_rise';
+
+  var DEFS = [
+    { id: 'social_escalates_progress', label: 'Social life accelerates your progress', hint: 'High = contact, rooms, and people are multiplying your trajectory.' },
+    { id: 'smooth_from_dark', label: 'From dark view → higher ground', hint: 'High = you feel the smooth climb out of depression / tunnel vision.' },
+    { id: 'student_readiness', label: 'Student ready (masters visible)', hint: 'High = you notice teachers, ask, execute — not just scroll past lessons.' },
+    { id: 'listen_coach', label: 'Listen to coach / correction', hint: 'High = you take the uncomfortable note and apply it.' },
+    { id: 'show_up_social', label: 'Show up socially (consistency)', hint: 'High = you actually enter rooms; not hermit mode.' },
+    { id: 'openness_help', label: 'Openness to help appearing', hint: 'High = you expect and receive nudges, intros, luck.' },
+  ];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  var data = load();
+  var wrap = document.getElementById('wrap');
+
+  DEFS.forEach(function (d) {
+    var sec = document.createElement('div');
+    sec.className = 'scale';
+    sec.innerHTML =
+      '<label for="' + d.id + '">' + d.label + '</label>' +
+      '<p class="meta">' + d.hint + '</p>' +
+      '<input type="range" id="' + d.id + '" min="0" max="100" value="' + (data[d.id] != null ? data[d.id] : 50) + '">' +
+      '<div class="val" id="' + d.id + '_v"></div>';
+    wrap.appendChild(sec);
+    var input = document.getElementById(d.id);
+    var val = document.getElementById(d.id + '_v');
+    function upd() { val.textContent = input.value; }
+    input.addEventListener('input', upd);
+    upd();
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = {};
+    DEFS.forEach(function (d) { next[d.id] = +document.getElementById(d.id).value; });
+    next._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(next));
+    document.getElementById('hint').textContent = 'Saved ' + next._ts.slice(0, 19) + 'Z';
+  });
+})();
+</script>
+</body>
+</html>

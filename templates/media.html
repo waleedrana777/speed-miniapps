@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APP_NAME</title>
+<link rel="stylesheet" href="../_base/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.__SUPA_URL='YOUR_URL';window.__SUPA_KEY='YOUR_KEY';</script>
+<script src="../_base/supa.js"></script>
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;cursor:pointer}
+#viewer img{max-width:100%;margin:24px 0}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>APP_NAME</h1>
+  <label class="btn primary" style="cursor:pointer">
+    + Upload <input type="file" accept="image/*,video/*" multiple hidden onchange="upload(this.files)">
+  </label>
+</div>
+
+<div id="grid" class="grid"></div>
+
+<!-- Viewer -->
+<div id="viewer" class="modal">
+  <div class="toolbar">
+    <button class="btn" onclick="closeView()">&larr; Back</button>
+    <button class="btn danger" onclick="delMedia()">Delete</button>
+  </div>
+  <img id="v-img" src="">
+  <p id="v-caption"></p>
+  <small id="v-date" class="meta"></small>
+</div>
+
+<script>
+const db = items('APP_PREFIX');
+const bucket = 'APP_PREFIX-media';
+let currentId = null;
+
+async function load() {
+  const media = await db.list();
+  document.getElementById('grid').innerHTML = media.map(m => `
+    <img src="${m.url}" onclick="viewMedia('${m.id}')" loading="lazy">
+  `).join('');
+}
+
+async function upload(files) {
+  for (const file of files) {
+    const path = `${Date.now()}-${file.name}`;
+    const { data } = await sb().storage.from(bucket).upload(path, file);
+    const url = sb().storage.from(bucket).getPublicUrl(data.path).data.publicUrl;
+    await db.create({ url, caption: file.name, ts: new Date().toISOString() });
+  }
+  load();
+}
+
+async function viewMedia(id) {
+  const m = await db.get(id);
+  currentId = id;
+  document.getElementById('v-img').src = m.url;
+  document.getElementById('v-caption').textContent = m.caption;
+  document.getElementById('v-date').textContent = new Date(m.ts).toLocaleDateString();
+  document.getElementById('viewer').classList.add('open');
+}
+
+async function delMedia() {
+  if (currentId) { await db.del(currentId); closeView(); load(); }
+}
+
+function closeView() {
+  document.getElementById('viewer').classList.remove('open');
+}
+
+anonAuth().then(load);
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APP_NAME</title>
+<link rel="stylesheet" href="../_base/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.__SUPA_URL='YOUR_URL';window.__SUPA_KEY='YOUR_KEY';</script>
+<script src="../_base/supa.js"></script>
+<style>
+#map{height:70vh;width:100%;margin-bottom:24px}
+.leaflet-popup-content{font-family:inherit;font-size:16px}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>APP_NAME</h1>
+  <button class="btn primary" onclick="dropPin()">+ Pin</button>
+</div>
+
+<div id="map"></div>
+
+<!-- Pin form -->
+<div id="pin-form" class="modal">
+  <div class="toolbar">
+    <button class="btn" onclick="closeForm()">&larr; Cancel</button>
+    <button class="btn primary" onclick="savePin()">Drop</button>
+  </div>
+  <textarea id="pin-body" class="input" placeholder="What's here?"></textarea>
+</div>
+
+<script>
+const db = items('APP_PREFIX');
+const map = L.map('map').setView([0, 0], 2);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+let pinLat, pinLng;
+
+navigator.geolocation.getCurrentPosition(
+  pos => map.setView([pos.coords.latitude, pos.coords.longitude], 14),
+  () => {}
+);
+
+async function load() {
+  const pins = await db.list();
+  pins.forEach(p => {
+    L.marker([p.lat, p.lng]).addTo(map)
+      .bindPopup(`<p>${p.body}</p><small>${new Date(p.ts).toLocaleDateString()}</small>`);
+  });
+}
+
+function dropPin() {
+  const c = map.getCenter();
+  pinLat = c.lat; pinLng = c.lng;
+  document.getElementById('pin-body').value = '';
+  document.getElementById('pin-form').classList.add('open');
+}
+
+async function savePin() {
+  const body = document.getElementById('pin-body').value.trim();
+  if (!body) return;
+  await db.create({ lat: pinLat, lng: pinLng, body, ts: new Date().toISOString() });
+  closeForm(); load();
+}
+
+function closeForm() {
+  document.getElementById('pin-form').classList.remove('open');
+}
+
+anonAuth().then(load);
+</script>
+</body>
+</html>

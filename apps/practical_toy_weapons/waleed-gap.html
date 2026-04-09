@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waleed → Bond gap</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.rally{font-size:16px;line-height:1.5;color:#111;margin:0 0 18px;padding:14px 16px;border-left:4px solid #5856D6;background:#f7f6ff;max-width:44em}
+.rally strong{color:#000}
+.lead{font-size:15px;color:#333;line-height:1.55;margin-bottom:8px;max-width:42em}
+.lead strong{color:#000}
+.tagline{font-size:14px;color:#666;margin-bottom:22px;max-width:44em;line-height:1.45}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Waleed → Bond gap</h1>
+</div>
+
+<p class="rally"><strong>Waleed:</strong> fix the gap — then <strong>rule the world</strong> you walk into. Not metaphor-only: every room you enter is territory. Crush <strong>boring</strong>, end <strong>invisibility</strong>, cage <strong>bad-unpredictable</strong>; take the numbers to <a href="bond.html">Bond · social energy</a> and <strong>run the stack</strong>. This page is the honest briefing; Bond is the operation.</p>
+
+<p class="lead"><strong>Boring</strong>, <strong>unnoticed</strong>, and <strong>unpredictable</strong> (in the wrong way) are what keep you off <strong>James Bond–level smooth</strong> — not lack of theory. Rate how hard each one is hitting <em>right now</em> (0 = almost no drag, 100 = main ceiling).</p>
+<p class="tagline">Companion to <a href="bond.html">Bond · social energy</a> — that page is the stack; this one names the three leaks. <code>waleed_gap</code></p>
+
+<div id="wrap"></div>
+
+<button class="btn primary" type="button" id="save">Save snapshot</button>
+<p class="meta" id="hint"></p>
+<p class="meta"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'waleed_gap';
+
+  var DEFS = [
+    { id: 'boring', label: 'Boring / low signal', hint: 'Dead air, safe filler, nothing memorable — how much this drags you off smooth.' },
+    { id: 'unnoticed', label: 'Unnoticed / wallpaper', hint: 'You blend away; no edge, no presence — room forgets you.' },
+    { id: 'unpredictable', label: 'Unpredictable (bad)', hint: 'Erratic, unreadable, flaky — not strategic surprise; trust and rhythm break.' },
+    { id: 'gap_to_bond', label: 'Honest gap: Waleed → Bond smooth', hint: 'One number: how far you feel from that ceiling today (gut check).' },
+  ];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  var data = load();
+  var wrap = document.getElementById('wrap');
+
+  DEFS.forEach(function (d) {
+    var sec = document.createElement('div');
+    sec.className = 'scale';
+    sec.innerHTML =
+      '<label for="' + d.id + '">' + d.label + '</label>' +
+      '<p class="meta">' + d.hint + '</p>' +
+      '<input type="range" id="' + d.id + '" min="0" max="100" value="' + (data[d.id] != null ? data[d.id] : 50) + '">' +
+      '<div class="val" id="' + d.id + '_v"></div>';
+    wrap.appendChild(sec);
+    var input = document.getElementById(d.id);
+    var val = document.getElementById(d.id + '_v');
+    function upd() { val.textContent = input.value; }
+    input.addEventListener('input', upd);
+    upd();
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = {};
+    DEFS.forEach(function (d) { next[d.id] = +document.getElementById(d.id).value; });
+    next._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(next));
+    document.getElementById('hint').textContent = 'Saved ' + next._ts.slice(0, 19) + 'Z — gap logged. Fix the leaks, open Bond, rule the room.';
+  });
+})();
+</script>
+</body>
+</html>

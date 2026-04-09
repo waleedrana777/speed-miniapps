@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scales</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Scales</h1>
+</div>
+<p class="meta">Fast metrics — all 0–100 unless noted. Stored in <code>scales</code> as JSON. One snapshot per save; add timestamps later if you need history.</p>
+
+<div id="wrap"></div>
+
+<button class="btn primary" type="button" id="save" style="margin-top:24px">Save snapshot</button>
+<p class="meta" id="hint"></p>
+
+<p class="meta" style="margin-top:32px"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'scales';
+
+  var DEFS = [
+    { id: 'toxic', label: 'Toxic contacts pressure', hint: 'How many / how heavy do toxic ties feel this week?' },
+    { id: 'ego', label: 'Ego vs practicality', hint: 'High = ego loud; low = practical motion.' },
+    { id: 'speech', label: 'Speaking / value', hint: 'High = clear high-value speech; low = mumbling / low signal.' },
+    { id: 'bravery', label: 'Bravery', hint: 'Cowardice low, bravery high.' },
+    { id: 'cash', label: 'Cash attention', hint: 'How much mental bandwidth on cash / leverage today?' },
+    { id: 'validation', label: 'Validation seeking', hint: 'High = seeking approval; low = internal compass.' },
+    { id: 'dress', label: 'Presentation / dress effort', hint: 'High = deliberate; low = sloppy.' },
+    { id: 'distraction', label: 'Pleasure / cope / distraction load', hint: 'High = distractions stealing from goals.' },
+    { id: 'predictable', label: 'Predictability (inverse luck)', hint: 'High = very predictable; can be a social liability.' },
+    { id: 'board', label: 'Board / leverage clarity', hint: 'High = you see incentives and levers.' },
+    { id: 'curiosity_limbo', label: 'Curiosity trap / poor limbo', hint: 'High = curiosity eating revenue actions.' },
+    { id: 'dreams_vs_practical', label: 'Dreams ←→ practicality (day)', hint: '0 dream-heavy, 100 execution-heavy.' },
+    { id: 'unearned_pleasure', label: 'Unearned pleasure steal', hint: 'High = cope/dream noise taxing goals.' },
+    { id: 'willingness_lose', label: 'Willingness to lose for top metric', hint: 'High = sacrifice for the one number.' },
+    { id: 'true_focus_nofucks', label: 'True focus (only objective matters)', hint: 'High = importance only on target outcome.' },
+  ];
+
+  function load() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  var data = load();
+  var wrap = document.getElementById('wrap');
+
+  DEFS.forEach(function (d) {
+    var sec = document.createElement('div');
+    sec.className = 'scale';
+    sec.innerHTML =
+      '<label for="' + d.id + '">' + d.label + '</label>' +
+      '<p class="meta">' + d.hint + '</p>' +
+      '<input type="range" id="' + d.id + '" min="0" max="100" value="' + (data[d.id] != null ? data[d.id] : 50) + '">' +
+      '<div class="val" id="' + d.id + '_v"></div>';
+    wrap.appendChild(sec);
+    var input = document.getElementById(d.id);
+    var val = document.getElementById(d.id + '_v');
+    function upd() {
+      val.textContent = input.value;
+    }
+    input.addEventListener('input', upd);
+    upd();
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = {};
+    DEFS.forEach(function (d) {
+      next[d.id] = +document.getElementById(d.id).value;
+    });
+    next._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(next));
+    document.getElementById('hint').textContent = 'Saved ' + next._ts.slice(0, 19) + 'Z';
+  });
+})();
+</script>
+</body>
+</html>

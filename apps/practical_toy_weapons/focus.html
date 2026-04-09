@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stress manager</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<style>
+.meter-block{margin:8px 0 24px}
+.meter-label{display:flex;justify-content:space-between;font-size:14px;color:#888;margin-bottom:6px}
+.meter-track{height:14px;background:#eee;width:100%;position:relative;overflow:hidden}
+.meter-fill{height:100%;width:0%;transition:width 0.12s ease,background 0.12s ease}
+.meter-cap{position:absolute;left:15%;top:0;bottom:0;width:2px;background:#000;opacity:0.35;pointer-events:none}
+.meter-legend{font-size:12px;color:#888;margin-top:6px}
+.slider-row{margin:24px 0 16px}
+input[type="range"]{width:100%;max-width:100%;accent-color:#5856D6;height:8px}
+.out{font-size:18px;margin:12px 0;line-height:1.45}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Stress manager</h1>
+</div>
+<p class="meta">Stress <strong>0–15%</strong> = full capacity band. <strong>Anything above 15%</strong> = middle load or worse — you are <strong>not</strong> at maximum capacity. Daily value in <code>localStorage</code> (<code>stress</code>).</p>
+
+<p class="meta" id="day"></p>
+
+<div class="meter-block" aria-hidden="true">
+  <div class="meter-label"><span>Load</span><span id="meterPct">0%</span></div>
+  <div class="meter-track">
+    <div class="meter-fill" id="meterFill"></div>
+    <div class="meter-cap" title="15% ceiling — above this is middle load"></div>
+  </div>
+  <p class="meter-legend">Vertical line = 15%. Left of line = full-capacity band.</p>
+</div>
+
+<div class="slider-row">
+  <label for="stress" class="meta">Stress %</label>
+  <input type="range" id="stress" min="0" max="100" value="12">
+  <div class="out" id="out"></div>
+</div>
+
+<button class="btn primary" type="button" id="save">Save today</button>
+<p class="meta" id="hint"></p>
+
+<p class="meta" style="margin-top:24px"><strong>Stress meter only.</strong> Each line from the note → tool (localStorage key on the right):</p>
+<ul class="meta" style="line-height:1.75;margin:12px 0 8px 20px;font-size:14px">
+<li><a href="liability.html">Thinking · irrational leverage</a> <code>liability</code></li>
+<li><a href="shit-rationalism.html">Shit rationalism keeps you stuck · irrationalism sets you free</a> <code>overrationalism</code></li>
+<li><a href="fear-territory.html">Fear mask · territory</a> <code>fear_territory</code></li>
+<li><a href="brave.html">Brave · cope · No</a> <code>brave</code></li>
+<li><a href="surface.html">Chill · off-guard · door</a> <code>surface</code></li>
+<li><a href="nodes.html">Interest nodes</a> <code>nodes</code></li>
+<li><a href="words.html">Words economy</a> <code>words</code></li>
+<li><a href="attention.html">Attention health</a> <code>attention</code></li>
+<li><a href="path.html">Path factors</a> <code>path</code></li>
+<li><a href="reality.html">Human nature · reality</a> <code>reality</code></li>
+<li><a href="psychological-map.html">Psychological map · semantics &amp; matrix</a> <code>psychological_map</code></li>
+<li><a href="social-rise.html">Social rise · student &amp; coach</a> <code>social_rise</code></li>
+<li><a href="realist-board.html">Realist board · rules &amp; power</a> <code>realist_board</code></li>
+<li><a href="silence-truth.html">Silence · truth · weight</a> <code>silence_truth</code></li>
+<li><a href="analogies-inverses.html">Analogies · inverses · tank</a> <code>analogy_inverse</code></li>
+</ul>
+<p class="meta">Verbatim + full table: <code>docs/focus-stress-social-leverage.md</code> · aggregate: <a href="listening.html">listening.html</a></p>
+
+<p class="meta" style="margin-top:20px"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'stress';
+  var CAP = 15;
+
+  function todayKey() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function loadMap() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveMap(m) {
+    localStorage.setItem(KEY, JSON.stringify(m));
+  }
+
+  var stress = document.getElementById('stress');
+  var out = document.getElementById('out');
+  var meterFill = document.getElementById('meterFill');
+  var meterPct = document.getElementById('meterPct');
+  var tk = todayKey();
+  document.getElementById('day').textContent = 'Date: ' + tk;
+
+  var m = loadMap();
+  if (m[tk] != null) {
+    stress.value = String(m[tk]);
+    document.getElementById('hint').textContent = 'Loaded today’s saved value.';
+  }
+
+  function meterColor(v) {
+    if (v <= CAP) return '#34c759';
+    if (v <= 45) return '#ffcc00';
+    if (v <= 75) return '#ff9500';
+    return '#ff3b30';
+  }
+
+  function render() {
+    var v = +stress.value;
+    var headroom = 100 - v;
+    meterFill.style.width = v + '%';
+    meterFill.style.background = meterColor(v);
+    meterPct.textContent = v + '%';
+
+    var line = '';
+    if (v <= CAP) {
+      line =
+        '<strong>Full capacity band (≤15%)</strong> — not in middle load. Inferred unused headroom <strong>' +
+        headroom +
+        '%</strong>.';
+    } else {
+      line =
+        '<strong>Middle load or worse (&gt;15%)</strong> — you are <strong>not</strong> functioning at maximum capacity. Inferred headroom <strong>' +
+        headroom +
+        '%</strong>. ';
+      if (v <= 45) line += 'Middle load.';
+      else if (v <= 75) line += 'Elevated load — thinking is expensive here.';
+      else line += 'High load — distracted pattern likely; narrow the next action.';
+    }
+
+    out.innerHTML = line;
+  }
+
+  stress.addEventListener('input', render);
+  render();
+
+  document.getElementById('save').addEventListener('click', function () {
+    m = loadMap();
+    m[tk] = +stress.value;
+    saveMap(m);
+    document.getElementById('hint').textContent = 'Saved stress ' + stress.value + '% for ' + tk + '.';
+  });
+})();
+</script>
+</body>
+</html>

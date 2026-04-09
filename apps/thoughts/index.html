@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thoughts</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.__SUPA_URL='YOUR_URL';window.__SUPA_KEY='YOUR_KEY';</script>
+<script src="../../_base/supa.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>Thoughts</h1>
+  <button class="btn primary" onclick="newEntry()">+ New</button>
+</div>
+
+<div id="list" class="list"></div>
+
+<!-- Editor -->
+<div id="editor" class="modal">
+  <div class="toolbar">
+    <button class="btn" onclick="closeEditor()">&larr; Back</button>
+    <div>
+      <button class="btn danger" onclick="delEntry()">Delete</button>
+      <button class="btn primary" onclick="saveEntry()">Save</button>
+    </div>
+  </div>
+  <textarea id="e-body" class="input" style="min-height:60vh;font-size:20px;line-height:1.8" placeholder="What's on your mind..."></textarea>
+</div>
+
+<script>
+const db = items('thou');
+let currentId = null;
+
+async function load() {
+  const entries = await db.list();
+  document.getElementById('list').innerHTML = entries.length === 0
+    ? '<p class="meta" style="margin-top:48px;text-align:center">No thoughts yet. Tap + to begin.</p>'
+    : entries.map(e => `
+    <div class="card" onclick="editEntry('${e.id}')" style="cursor:pointer">
+      <p>${e.body.length > 120 ? e.body.slice(0, 120) + '...' : e.body}</p>
+      <small class="meta" style="margin-top:8px;display:block">${timeAgo(e.ts)}</small>
+    </div>
+  `).join('');
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - new Date(ts).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return mins + 'm ago';
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + 'h ago';
+  const days = Math.floor(hrs / 24);
+  return days + 'd ago';
+}
+
+function newEntry() {
+  currentId = null;
+  document.getElementById('e-body').value = '';
+  document.getElementById('editor').classList.add('open');
+  document.getElementById('e-body').focus();
+}
+
+async function editEntry(id) {
+  const e = await db.get(id);
+  currentId = id;
+  document.getElementById('e-body').value = e.body;
+  document.getElementById('editor').classList.add('open');
+}
+
+async function saveEntry() {
+  const body = document.getElementById('e-body').value.trim();
+  if (!body) return;
+  const ts = new Date().toISOString();
+  if (currentId) await db.update(currentId, { body, ts });
+  else await db.create({ body, ts });
+  closeEditor();
+  load();
+}
+
+async function delEntry() {
+  if (currentId) { await db.del(currentId); closeEditor(); load(); }
+}
+
+function closeEditor() {
+  document.getElementById('editor').classList.remove('open');
+}
+
+anonAuth().then(load);
+</script>
+</body>
+</html>

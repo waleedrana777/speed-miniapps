@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ungovernable · attachment &amp; center</title>
+<link rel="stylesheet" href="../../_base/style.css">
+<link rel="stylesheet" href="ptw-theme.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+.lead{font-size:15px;color:#222;line-height:1.6;margin-bottom:20px;max-width:46em}
+.lead p{margin:0 0 12px}
+.lead strong{color:#000}
+.meta-top{font-size:14px;color:#666;margin-bottom:20px;max-width:46em;line-height:1.45}
+</style>
+  <script src="ptw-theme.js"></script>
+  <script src="ptw-sqlite.js"></script>
+</head>
+<body>
+
+<div class="toolbar">
+  <a class="btn" href="index.html">←</a>
+  <h1>Ungovernable · center</h1>
+</div>
+
+<div class="lead">
+  <p><strong>Attachment</strong> — and putting <strong>wants</strong> at an obsessive level <strong>above yourself</strong> — is weakness.</p>
+  <p>A strong man <strong>cuts attachment before it cuts</strong> his integrity and strength. If he waits, attachment becomes <strong>insanity and compulsiveness</strong>: a man <strong>out of control</strong>.</p>
+  <p>A man <strong>without</strong> that attachment has <strong>freedom of control</strong>. He becomes the <strong>center</strong>. He controls what matters because he <strong>holds the center</strong>. He is the <strong>house</strong>; the house always wins. That is <strong>asymmetric leverage</strong>. <strong>Ungovernable wins.</strong></p>
+  <p>He carries <strong>higher weight of reality</strong>. Reality bends to get close to that power. He <strong>bends the world</strong> instead of bending to the world.</p>
+</div>
+
+<p class="meta-top"><code>ungovernable</code> — rate what is true <em>today</em> (0–100). High on the first three = drag; high on the rest = power.</p>
+
+<div id="wrap"></div>
+
+<button class="btn primary" type="button" id="save">Save snapshot</button>
+<p class="meta" id="hint"></p>
+<p class="meta"><a href="index.html">Index</a></p>
+
+<script>
+(function () {
+  var KEY = 'ungovernable';
+
+  var DEFS = [
+    { id: 'wants_above_self', label: 'Obsessive wants above self', hint: 'High = wants running above you; weakness.' },
+    { id: 'attachment_cuts_first', label: 'Attachment vs integrity (losing the cut)', hint: 'High = attachment is winning before you sever it; strength and integrity at risk.' },
+    { id: 'compulsive_ungoverned', label: 'Compulsive / out of control', hint: 'High = insanity and compulsiveness pulling you; not free.' },
+    { id: 'holds_center', label: 'Holding the center', hint: 'High = freedom of control; you are the axis, not the satellite.' },
+    { id: 'house_asymmetric', label: 'House edge · asymmetric leverage', hint: 'High = ungovernable wins; edge is yours, not the room’s.' },
+    { id: 'reality_weight', label: 'Weight of reality (gravity you carry)', hint: 'High = reality bends toward your power, not away.' },
+    { id: 'bends_world', label: 'Bend the world vs bend to it', hint: 'High = you bend the world; low = the world bends you.' },
+  ];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  var data = load();
+  var wrap = document.getElementById('wrap');
+
+  DEFS.forEach(function (d) {
+    var sec = document.createElement('div');
+    sec.className = 'scale';
+    sec.innerHTML =
+      '<label for="' + d.id + '">' + d.label + '</label>' +
+      '<p class="meta">' + d.hint + '</p>' +
+      '<input type="range" id="' + d.id + '" min="0" max="100" value="' + (data[d.id] != null ? data[d.id] : 50) + '">' +
+      '<div class="val" id="' + d.id + '_v"></div>';
+    wrap.appendChild(sec);
+    var input = document.getElementById(d.id);
+    var val = document.getElementById(d.id + '_v');
+    function upd() { val.textContent = input.value; }
+    input.addEventListener('input', upd);
+    upd();
+  });
+
+  document.getElementById('save').addEventListener('click', function () {
+    var next = {};
+    DEFS.forEach(function (d) { next[d.id] = +document.getElementById(d.id).value; });
+    next._ts = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(next));
+    document.getElementById('hint').textContent = 'Saved ' + next._ts.slice(0, 19) + 'Z';
+  });
+})();
+</script>
+</body>
+</html>
