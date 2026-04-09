@@ -1,0 +1,6 @@
+# Build artifacts & deps — not needed for static HTML deploy
+**/node_modules
+**/target
+**/.git
+.DS_Store
+*.log
